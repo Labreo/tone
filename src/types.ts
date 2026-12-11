@@ -1,0 +1,16 @@
+/** The six tones Tone can speak in. */
+export type Tone = 'neutral' | 'happy' | 'asking' | 'sad' | 'firm' | 'worried';
+export const TONES: Tone[] = ['neutral', 'happy', 'asking', 'sad', 'firm', 'worried'];
+
+/** SDK expression names, confidence 0 to 100. */
+export type ExpressionName = 'angry' | 'contempt' | 'disgust' | 'fear' | 'happy' | 'neutral' | 'sad' | 'surprise';
+export type ExpressionScores = Partial<Record<ExpressionName, number>>;
+
+export type FaceStatus = 'ok' | 'no_face' | 'bad_light' | 'moving' | 'warming_up' | 'adjust';
+
+/** Everything the engine consumes. t is milliseconds on one clock. */
+export type SignalEvent =
+  | { kind: 'expression'; t: number; scores: ExpressionScores }
+  | { kind: 'breath'; t: number; value: number }
+  | { kind: 'breathRate'; t: number; bpm: number; stable: boolean }
+  | { kind: 'face'; t: number; status: FaceStatus; code?: number };

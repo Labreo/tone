@@ -1,0 +1,6 @@
+node_modules/
+dist/
+recordings/
+eval/clips/
+eval/results/
+spikes/out/

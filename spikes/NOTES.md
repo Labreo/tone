@@ -1,0 +1,25 @@
+# Tone spikes (2026-12-11)
+
+## SDK (`spikes/sdk-check.cjs`)
+- `@smartspectra/node-sdk` 3.5.0 installs (install scripts allowed: koffi, protobufjs, esbuild) and loads.
+- Cameras: FaceTime HD Camera, OBS Virtual Camera.
+- Expression types: UNSPECIFIED 0, ANGRY 1, CONTEMPT 2, DISGUST 3, FEAR 4, HAPPY 5, NEUTRAL 6, SAD 7, SURPRISE 8; confidence 0 to 100.
+- MetricType includes TALKING, FACE_LANDMARKS, BREATHING_AMPLITUDE, INHALE_EXHALE_RATIO.
+- Run from a Claude-launched shell: "Camera access was not granted" (error 7). The launching app needs Camera permission; run from Terminal after granting it.
+
+## `say` prosody (`spikes/say_prosody.py`, measured median f0 by autocorrelation)
+| Variant (Samantha) | f0 | Duration |
+|---|---|---|
+| plain "Really?" | 207 Hz | 0.43 s |
+| `[[pbas 30]]` | 103 Hz | 0.42 s |
+| `[[pbas 60]]` | 380 Hz | 0.43 s |
+| `[[pmod 0]]` / `[[pmod 80]]` | 207 Hz (no effect) | 0.43 s |
+| `[[rate 120]]` / `[[rate 260]]` | 206 / 210 Hz | 0.47 / 0.31 s |
+- Same pattern for Moira and Rishi. Fred (legacy) behaves oddly; Daniel gives octave errors in the tracker.
+- `?` rises (191 to 264 Hz over the word), `.` and `!` fall (192 to 109 Hz). `[[emph +]]` has no effect. `[[volm 0.3]]` cuts RMS from 5453 to 793.
+- Per-word `[[pbas 44]] Oh [[pbas 52]] really [[pbas 60]] now?` rises 256 to 356 Hz; the same words flat stay at 193 Hz. Contour comes from per-word pitch steps.
+
+## Exhale onsets on a real trace (Peek recording, 2026-11-22, 226 s, 2,113 samples, 16 gaps over 1 s)
+- Streaming EMA + rolling-range hysteresis + 1.5 s refractory: 9.0 to 14.7 breaths/min depending on parameters; SDK reported 7.2 to 12.3 (stable 9.7 to 12.3).
+- Values include outliers (1st percentile -41.5, 99th +25.2) and long gaps: clip and reset on gaps.
+- Not conclusive: needs a clean sitting recording (Kanak, at the end).
