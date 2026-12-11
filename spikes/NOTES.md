@@ -23,3 +23,8 @@
 - Streaming EMA + rolling-range hysteresis + 1.5 s refractory: 9.0 to 14.7 breaths/min depending on parameters; SDK reported 7.2 to 12.3 (stable 9.7 to 12.3).
 - Values include outliers (1st percentile -41.5, 99th +25.2) and long gaps: clip and reset on gaps.
 - Not conclusive: needs a clean sitting recording (Kanak, at the end).
+
+## Detector on the Peek trace (`spikes/validate-breath.ts`)
+- Segments between gaps: 24, 4, 7, 3, 0, 0, 14, 4, 1, 10, 35, 3, 32, 1, 2, 14, 5 s. Too fragmented to tune on.
+- gapMs 1000: 5.4 breaths/min (warm-up after each reset ate most cycles). gapMs 1500: 9.3/min, against SDK stable 9.7 to 12.3. Default set to 1500 (the SDK delivers the trace in packet slices).
+- Lower hysteresis (0.15 to 0.2) gives 7.5 to 7.9/min: no better. Defaults kept: hysteresis 0.3, alpha 0.2, warm-up 4 s.
