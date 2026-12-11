@@ -118,6 +118,14 @@ export class BreathGate {
 
   get lastOnsetAt() { return this.lastOnset; }
 
+  /** Signals (re)start now: forget old onsets and give breath pacing a fresh fallback window. */
+  restart(now: number) {
+    this.onsets = [];
+    this.lastOnset = now;
+    this.mode = 'breath';
+    this.recovered = 0;
+  }
+
   onTurn(turn: Turn) {
     if (turn.type !== this.polarity) return;
     this.onsets.push(turn.t);

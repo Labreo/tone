@@ -95,6 +95,15 @@ describe('BreathGate', () => {
     expect(g.mode).toBe('breath');
   });
 
+  it('restart gives a fresh 8 s before falling back', () => {
+    const g = new BreathGate();
+    g.restart(100_000);
+    g.tick(105_000);
+    expect(g.mode).toBe('breath');
+    g.tick(108_500);
+    expect(g.mode).toBe('timer');
+  });
+
   it('uses troughs as onsets when polarity says so', () => {
     const g = new BreathGate();
     g.polarity = 'trough';
