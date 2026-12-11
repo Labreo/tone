@@ -28,3 +28,25 @@
 - Segments between gaps: 24, 4, 7, 3, 0, 0, 14, 4, 1, 10, 35, 3, 32, 1, 2, 14, 5 s. Too fragmented to tune on.
 - gapMs 1000: 5.4 breaths/min (warm-up after each reset ate most cycles). gapMs 1500: 9.3/min, against SDK stable 9.7 to 12.3. Default set to 1500 (the SDK delivers the trace in packet slices).
 - Lower hysteresis (0.15 to 0.2) gives 7.5 to 7.9/min: no better. Defaults kept: hysteresis 0.3, alpha 0.2, warm-up 4 s.
+
+## Rendered clips, measured (`eval/measure_clips.py`, voice Samantha, strength 1)
+
+| Clip | Median pitch | Contour (last third − first third) | Duration | Loudness (RMS) |
+|---|---|---|---|---|
+| s0-asking.wav | 241 Hz | +81 Hz | 0.41 s | 4119 |
+| s0-firm.wav | 138 Hz | -77 Hz | 0.43 s | 5454 |
+| s0-happy.wav | 206 Hz | -116 Hz | 0.38 s | 4128 |
+| s0-neutral.wav | 220 Hz | +73 Hz | 0.42 s | 3139 |
+| s0-plain.wav | 207 Hz | +73 Hz | 0.43 s | 5453 |
+| s0-sad.wav | 114 Hz | -62 Hz | 0.47 s | 1806 |
+| s0-worried.wav | 256 Hz | +83 Hz | 0.38 s | 2382 |
+| s1-asking.wav | 230 Hz | +120 Hz | 1.29 s | 4967 |
+| s1-firm.wav | 155 Hz | -80 Hz | 1.33 s | 6498 |
+| s1-happy.wav | 244 Hz | -84 Hz | 1.19 s | 4911 |
+| s1-neutral.wav | 193 Hz | -43 Hz | 1.33 s | 3742 |
+| s1-plain.wav | 179 Hz | -43 Hz | 1.33 s | 6504 |
+| s1-sad.wav | 128 Hz | -57 Hz | 1.47 s | 2147 |
+| s1-worried.wav | 242 Hz | +94 Hz | 1.19 s | 2856 |
+
+- Asking and worried both rise and sit high; they differ mainly in loudness and rate, so they are the pair most likely to be confused.
+- Neutral is quieter than plain `say` (volume 0.8 vs 1.0).

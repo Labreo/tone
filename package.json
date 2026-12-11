@@ -14,7 +14,9 @@
     "start": "npm run build && node dist/server.js",
     "replay": "npm run build && node dist/server.js --replay",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "clips": "node scripts/build.mjs && node dist/make-clips.js",
+    "score": "node scripts/build.mjs && node dist/score.js"
   },
   "dependencies": {
     "@smartspectra/node-sdk": "3.5.0",

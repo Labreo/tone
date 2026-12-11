@@ -1,5 +1,8 @@
 import { build } from 'esbuild';
 
+const common = { bundle: true, platform: 'node', format: 'esm', target: 'node22', logLevel: 'warning' };
+await build({ ...common, entryPoints: ['eval/make-clips.ts'], outfile: 'dist/make-clips.js' });
+await build({ ...common, entryPoints: ['eval/score.ts'], outfile: 'dist/score.js' });
 await build({
   entryPoints: ['src/server.ts'],
   bundle: true,
