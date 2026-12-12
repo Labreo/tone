@@ -57,7 +57,7 @@ What happened in that take, from the page's own readout: <!-- NEEDS: numbers fro
 
 ## Code
 
-{% github Labreo/tone %} <!-- NEEDS: repo URL once Kanak approves creating it -->
+{% github Labreo/tone %}
 
 ```bash
 git clone https://github.com/Labreo/tone && cd tone
