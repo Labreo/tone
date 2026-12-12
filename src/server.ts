@@ -58,7 +58,8 @@ try { savedProfile = loadProfile(arg('profile') ?? PROFILE_FILE); } catch { save
 let useProfile = !!savedProfile;
 
 const engine = new Engine({
-  runner: new SayRunner(voice),
+  // --speech-out <dir> saves each utterance as a WAV instead of playing it (used to make the demo video).
+  runner: new SayRunner(voice, undefined, arg('speech-out') ? { outDir: arg('speech-out')! } : undefined),
   now,
   onEvent: (e: EngineEvent) => {
     if (e.type === 'turn') turnBuf.push({ ...e.turn, onset: e.onset });

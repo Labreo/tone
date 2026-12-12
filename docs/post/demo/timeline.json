@@ -1,0 +1,61 @@
+{
+  "marks": [
+    {
+      "label": "title",
+      "t": 1797090297952
+    },
+    {
+      "label": "consent",
+      "t": 1797090304960
+    },
+    {
+      "label": "start",
+      "t": 1797090310497
+    },
+    {
+      "label": "cut-in",
+      "t": 1797090546501
+    },
+    {
+      "label": "speak-happy",
+      "t": 1797090553903
+    },
+    {
+      "label": "speak-override",
+      "t": 1797090556098
+    },
+    {
+      "label": "speak-neutral",
+      "t": 1797090561501
+    },
+    {
+      "label": "speak-low",
+      "t": 1797090570099
+    },
+    {
+      "label": "speak-asking",
+      "t": 1797090578500
+    },
+    {
+      "label": "cut-out",
+      "t": 1797090581500
+    },
+    {
+      "label": "cut-in-2",
+      "t": 1797090616499
+    },
+    {
+      "label": "speak-paragraph",
+      "t": 1797090623499
+    },
+    {
+      "label": "end-card",
+      "t": 1797090653501
+    },
+    {
+      "label": "done",
+      "t": 1797090659519
+    }
+  ],
+  "T0": 1797090310497
+}

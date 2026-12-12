@@ -6,7 +6,7 @@ cover_image: https://raw.githubusercontent.com/Labreo/tone/main/docs/post/figure
 ---
 
 <!--
-DRAFT. Everything marked NEEDS waits on a recording or a decision from Kanak.
+DRAFT. Everything marked NEEDS waits on a decision from Kanak (VIDEO_ID: the YouTube upload).
 Every number below comes from spikes/NOTES.md or `npm run check-report`; none is estimated.
 -->
 
@@ -39,21 +39,26 @@ It runs on a Mac with the built-in camera and the macOS voice. Nothing is upload
 
 ## Demo
 
-<!-- NEEDS: one continuous live take, real camera, sound on, 60 to 90 s:
-  1. consent screen, Start camera, preview with "Live · Presage SmartSpectra" badge
-  2. type "Really?", say it three ways with the face: smile, raised brows, frown. Three of the four voices.
-  3. paste a paragraph; it is spoken phrase by phrase on each out-breath, breath trace visible
-  4. press a tone button to show the override wins over the face
--->
 {% youtube VIDEO_ID %}
 
-<!-- NEEDS: GIF row from the same take: Smile | Raised brows | Frown, each with its tone readout -->
+This is Tone replaying my second camera check, recorded live with the SmartSpectra SDK on 12 December. The face and breathing signals are that recording, unchanged. Tone reads the face with the faces I taught it six hours earlier, in the morning check, and its voice is generated as the replay plays. My face isn't in the video because Tone never saves video. One cut skips four minutes of held faces, and a second cut skips half a minute of breathing. `npm run demo-video` re-makes the video from the files in the repo.
 
 | Smile | Raised brows | Frown |
 |---|---|---|
-| ![Smiling at the camera; Tone shows "Happy 100%" and speaks "Really!" with a high, arched pitch](GIF_URL_1) | ![Eyebrows raised; Tone shows "Asking" and speaks "Really?" with a rising pitch](GIF_URL_2) | ![Frowning; Tone shows "Low" and speaks "Really." low and slow](GIF_URL_3) |
+| ![Smile read as Happy, rising from 87% to 100%. Tone says "Really" in the happy voice: pitch 60 falling to 56, 215 words a minute.](https://raw.githubusercontent.com/Labreo/tone/main/docs/post/figures/demo-smile.gif) | ![Raised brows read as Asking 78%. Tone says "Really" in the asking voice: pitch 44, rising to 55 on the last word.](https://raw.githubusercontent.com/Labreo/tone/main/docs/post/figures/demo-brows.gif) | ![Frown read as Low 100%. Tone says "Really" in the low voice: pitch 36 falling to 32, 135 words a minute, volume 0.6.](https://raw.githubusercontent.com/Labreo/tone/main/docs/post/figures/demo-frown.gif) |
 
-What happened in that take, from the page's own readout: <!-- NEEDS: numbers from the take (tone and strength per say, phrases paced by breath vs fixed pause) -->
+What happened in that take, from the page's own Spoken list:
+
+| # | Said | Voice | Why | Started |
+|---|---|---|---|---|
+| 1 | "Really?" | happy | smile, 100% | at once |
+| 2 | "Really?" | low | I pressed Low while still smiling | at once |
+| 3 | "Really?" | neutral | relaxed face | at once |
+| 4 | "Really?" | low | frown, 100% | at once |
+| 5 | "Really?" | asking | raised brows, 87% | at once |
+| 6 to 10 | the paragraph, 5 phrases | neutral ×3, then asking ×2 (52%, 71%) | my face as read during the breathing part | first at once, the other 4 each on an out-breath |
+
+The paragraph was spoken while I breathed at 12 a minute (the SDK read 12.0). I wasn't trying to look like I was asking in the last two phrases; that's how the taught faces read my face at that moment, and the replay keeps it as recorded.
 
 ## Code
 
@@ -159,6 +164,7 @@ Two fixes got it there, both from my own recording. My first rule treated the lo
 - **One person.** Every number here is from my face and my ears.
 - **It's for people whose face moves freely.** It isn't suited to anyone whose facial movement is affected.
 - **macOS only**, because the voice is macOS `say`.
+- **The SDK's breathing rate needs time to settle.** Right after the face holds it read 58 a minute; the page marks it "settling", and Tone paces phrases from the breathing trace itself, not from that number.
 
 ## Prize Categories
 

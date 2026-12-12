@@ -7,6 +7,17 @@ import { SayRunner } from '../src/speech/say';
 import { Recorder, readRecording, Replayer } from '../src/signals/replay';
 import type { SignalEvent } from '../src/types';
 
+/** A mono 16-bit WAV of silence. */
+function wav(rate: number, seconds: number): Buffer {
+  const data = Buffer.alloc(Math.round(rate * seconds) * 2);
+  const h = Buffer.alloc(44);
+  h.write('RIFF', 0); h.writeUInt32LE(36 + data.length, 4); h.write('WAVE', 8);
+  h.write('fmt ', 12); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22);
+  h.writeUInt32LE(rate, 24); h.writeUInt32LE(rate * 2, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34);
+  h.write('data', 36); h.writeUInt32LE(data.length, 40);
+  return Buffer.concat([h, data]);
+}
+
 class FakeChild extends EventEmitter { killed = false; kill() { this.killed = true; this.emit('exit', null); return true; } }
 
 describe('Recorder marks', () => {
@@ -40,6 +51,23 @@ describe('SayRunner', () => {
     r.stop();
     await p;
     expect(child.killed).toBe(true);
+  });
+
+  it('with an output folder, renders speech to a WAV named by its start time instead of playing it, then waits as long as it lasts', async () => {
+    const { writeFileSync: wf } = await import('node:fs');
+    const dir = mkdtempSync(join(tmpdir(), 'tone-say-'));
+    const calls: string[][] = [];
+    const waited: number[] = [];
+    const child = new FakeChild();
+    const r = new SayRunner('Samantha', (_cmd, args) => {
+      calls.push(args);
+      wf(args[3], wav(22050, 0.5)); // say would write the file; this fake writes 0.5 s of silence
+      setTimeout(() => child.emit('exit', 0), 0);
+      return child as never;
+    }, { outDir: dir, now: () => 1234567, wait: async (ms) => { waited.push(ms); } });
+    await r.speak('hello');
+    expect(calls[0]).toEqual(['-v', 'Samantha', '-o', join(dir, '1234567.wav'), '--data-format=LEI16@22050', 'hello']);
+    expect(waited[0]).toBeCloseTo(500, 0);
   });
 
   it('resolves even when say fails to start', async () => {

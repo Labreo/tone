@@ -91,7 +91,8 @@ function onEngine(e) {
       : `face, ${Math.round(e.strength * 100)}%`;
     const p = e.prosody;
     li.innerHTML = `<span class="t" style="color:var(--${e.tone})">${e.tone}</span> “${escapeHtml(e.text)}” <span class="why">· ${why} · ${e.pacing === 'start' ? 'started at once' : e.pacing === 'breath' ? 'started on your out-breath' : 'started after a pause'} · pitch ${p.body.toFixed(0)}→${p.last.toFixed(0)}, ${p.rate} wpm, volume ${p.volm}</span>`;
-    $('log').appendChild(li);
+    $('log').prepend(li); // newest first, so it is never scrolled out of view
+    $('log').scrollTop = 0;
   } else if (e.type === 'calibrated') {
     $('calib').textContent = `Calibrated. Out-breath starts at the ${e.polarity === 'trough' ? 'low' : 'high'} point of the trace${e.polarity ? '' : ' (default, not enough breaths seen)'}.`;
   }

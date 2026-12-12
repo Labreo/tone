@@ -21,7 +21,8 @@
     "check-report": "node scripts/build.mjs && node dist/check-report.js",
     "teach": "node scripts/build.mjs && node dist/teach.js",
     "figure-data": "node scripts/build.mjs && node dist/figure-data.js",
-    "reproduce": "bash scripts/reproduce.sh"
+    "reproduce": "bash scripts/reproduce.sh",
+    "demo-video": "bash scripts/demo/make.sh"
   },
   "dependencies": {
     "@smartspectra/node-sdk": "3.5.0",

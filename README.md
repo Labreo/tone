@@ -4,7 +4,7 @@ Type what you want to say. Your face sets the tone, your breath sets the pace.
 
 ![Tone's page: a smile read as Happy 95% through taught faces, the breathing trace with out-breath starts, and the list of spoken phrases with the voice, pacing and pitch each one used.](docs/post/figures/page-replay.png)
 
-Write-up with all measurements: [`docs/post/tone-post.md`](docs/post/tone-post.md). Demo video: see the DEV post.
+Write-up with all measurements: [`docs/post/tone-post.md`](docs/post/tone-post.md). Demo video: [`docs/post/demo/tone-demo.mp4`](docs/post/demo/tone-demo.mp4) (96 s, sound on), Tone replaying a real camera check; `npm run demo-video` re-makes it.
 
 People who type to speak get a voice that sounds the same whether they are joking, asking or upset. Tone reads your facial expression and your breathing through an ordinary webcam with the [Presage SmartSpectra SDK](https://physiology.presagetech.com), and speaks your typed sentence in the tone you are making. Long text is spoken in phrases that start as you breathe out, the way spoken phrases follow breath.
 

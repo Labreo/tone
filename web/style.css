@@ -37,8 +37,8 @@ canvas { width: 100%; height: 140px; display: block; }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; vertical-align: middle; }
 .dot.onset { background: var(--accent); }
 .dot.phrase { background: var(--happy); }
-.log { margin: 0; padding-left: 22px; display: flex; flex-direction: column-reverse; gap: 6px; max-height: 260px; overflow: auto; }
-.log li { padding: 4px 0; }
+.log { margin: 0; padding-left: 34px; max-height: 260px; overflow: auto; }
+.log li { padding: 4px 0; margin-bottom: 6px; }
 .log .t { font-weight: 700; text-transform: capitalize; }
 .log .why { color: var(--muted); font-size: 13px; }
 .controls label { display: flex; gap: 6px; align-items: center; }
