@@ -1,0 +1,175 @@
+{
+  "who": "Kanak",
+  "voice": "Samantha",
+  "at": "2026-12-12T14:42:40.455Z",
+  "answers": [
+    {
+      "file": "s0-plain.wav",
+      "sentence": "Really?",
+      "intended": "firm",
+      "condition": "plain",
+      "guess": "neutral"
+    },
+    {
+      "file": "s0-plain.wav",
+      "sentence": "Really?",
+      "intended": "neutral",
+      "condition": "plain",
+      "guess": "neutral"
+    },
+    {
+      "file": "s1-happy.wav",
+      "sentence": "I will see you on Monday.",
+      "intended": "happy",
+      "condition": "tone",
+      "guess": "asking"
+    },
+    {
+      "file": "s0-firm.wav",
+      "sentence": "Really?",
+      "intended": "firm",
+      "condition": "tone",
+      "guess": "asking"
+    },
+    {
+      "file": "s0-asking.wav",
+      "sentence": "Really?",
+      "intended": "asking",
+      "condition": "tone",
+      "guess": "happy"
+    },
+    {
+      "file": "s0-plain.wav",
+      "sentence": "Really?",
+      "intended": "asking",
+      "condition": "plain",
+      "guess": "worried"
+    },
+    {
+      "file": "s1-neutral.wav",
+      "sentence": "I will see you on Monday.",
+      "intended": "neutral",
+      "condition": "tone",
+      "guess": "neutral"
+    },
+    {
+      "file": "s0-worried.wav",
+      "sentence": "Really?",
+      "intended": "worried",
+      "condition": "tone",
+      "guess": "sad"
+    },
+    {
+      "file": "s0-neutral.wav",
+      "sentence": "Really?",
+      "intended": "neutral",
+      "condition": "tone",
+      "guess": "firm"
+    },
+    {
+      "file": "s1-plain.wav",
+      "sentence": "I will see you on Monday.",
+      "intended": "sad",
+      "condition": "plain",
+      "guess": "neutral"
+    },
+    {
+      "file": "s0-plain.wav",
+      "sentence": "Really?",
+      "intended": "sad",
+      "condition": "plain",
+      "guess": "neutral"
+    },
+    {
+      "file": "s0-happy.wav",
+      "sentence": "Really?",
+      "intended": "happy",
+      "condition": "tone",
+      "guess": "asking"
+    },
+    {
+      "file": "s1-sad.wav",
+      "sentence": "I will see you on Monday.",
+      "intended": "sad",
+      "condition": "tone",
+      "guess": "worried"
+    },
+    {
+      "file": "s1-plain.wav",
+      "sentence": "I will see you on Monday.",
+      "intended": "worried",
+      "condition": "plain",
+      "guess": "firm"
+    },
+    {
+      "file": "s1-firm.wav",
+      "sentence": "I will see you on Monday.",
+      "intended": "firm",
+      "condition": "tone",
+      "guess": "sad"
+    },
+    {
+      "file": "s1-plain.wav",
+      "sentence": "I will see you on Monday.",
+      "intended": "asking",
+      "condition": "plain",
+      "guess": "neutral"
+    },
+    {
+      "file": "s0-plain.wav",
+      "sentence": "Really?",
+      "intended": "happy",
+      "condition": "plain",
+      "guess": "asking"
+    },
+    {
+      "file": "s1-asking.wav",
+      "sentence": "I will see you on Monday.",
+      "intended": "asking",
+      "condition": "tone",
+      "guess": "happy"
+    },
+    {
+      "file": "s0-sad.wav",
+      "sentence": "Really?",
+      "intended": "sad",
+      "condition": "tone",
+      "guess": "firm"
+    },
+    {
+      "file": "s1-plain.wav",
+      "sentence": "I will see you on Monday.",
+      "intended": "firm",
+      "condition": "plain",
+      "guess": "neutral"
+    },
+    {
+      "file": "s1-plain.wav",
+      "sentence": "I will see you on Monday.",
+      "intended": "happy",
+      "condition": "plain",
+      "guess": "neutral"
+    },
+    {
+      "file": "s0-plain.wav",
+      "sentence": "Really?",
+      "intended": "worried",
+      "condition": "plain",
+      "guess": "asking"
+    },
+    {
+      "file": "s1-plain.wav",
+      "sentence": "I will see you on Monday.",
+      "intended": "neutral",
+      "condition": "plain",
+      "guess": "neutral"
+    },
+    {
+      "file": "s1-worried.wav",
+      "sentence": "I will see you on Monday.",
+      "intended": "worried",
+      "condition": "tone",
+      "guess": "asking"
+    }
+  ]
+}

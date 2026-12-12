@@ -105,3 +105,14 @@ Built from the finding above: the profile keeps the mean 8-score vector per taug
 - Raised brows (3/6 cross) and worried (4/6) are still the weakest.
 
 Breathing, untuned session: paced 23 of 24, 1 extra, median 0.38 s, SDK 12.3/min at a 12/min pace. Free breathing: Tone 9.0/min vs SDK 11.6. Not re-tuned (one more recording would be tuning to it).
+
+## Listening test, listener 1 = the author (2026-12-12 20:12, Kanak)
+
+`eval/listening/tone-listening-Kanak-1797086560457.json`, scored with `npm run score`. Page logic checked: answers record the clip actually played.
+
+- Tone clips: right tone named **1 of 12** (8%; chance 17%). Plain `say` clips: 2 of 12.
+- But a change is heard: all 10 non-neutral Tone clips were heard as some non-neutral tone, while plain clips were heard as neutral 8 of 12.
+- Happy and asking swapped both ways, 4 of 4 (both are higher pitch with a lift; happy's `!` on "Really" still sounds like a question).
+- Sad heard as firm or worried; firm heard as asking or sad; worried heard as sad or asking.
+- Reading: the `say` voice moves, but six tones built from pitch base, a word-by-word contour, rate and volume are not far enough apart to name. Measured pitch differences (asking +81 Hz, firm -77 Hz) did not translate into nameable tones for this listener.
+- One listener, who knew the design. Not re-tuned yet.
