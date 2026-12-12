@@ -2,6 +2,10 @@
 
 Type what you want to say. Your face sets the tone, your breath sets the pace.
 
+![Tone's page: a smile read as Happy 95% through taught faces, the breathing trace with out-breath starts, and the list of spoken phrases with the voice, pacing and pitch each one used.](docs/post/figures/page-replay.png)
+
+Write-up with all measurements: [`docs/post/tone-post.md`](docs/post/tone-post.md). Demo video: see the DEV post.
+
 People who type to speak get a voice that sounds the same whether they are joking, asking or upset. Tone reads your facial expression and your breathing through an ordinary webcam with the [Presage SmartSpectra SDK](https://physiology.presagetech.com), and speaks your typed sentence in the tone you are making. Long text is spoken in phrases that start as you breathe out, the way spoken phrases follow breath.
 
 It is meant for people who can type but cannot use their voice, and whose face and breathing still work: after a laryngectomy, on prescribed voice rest, or with selective mutism. It is not suited to people whose facial movement is affected. It is a communication tool: it makes no judgement about health or feelings, and reads expressions only to choose a voice.
@@ -10,7 +14,7 @@ It is meant for people who can type but cannot use their voice, and whose face a
 
 | Signal | SDK field | What Tone does with it |
 |---|---|---|
-| Facial expressions | `face.expression[].scores` (8 types, 0 to 100) | The average over the 1.5 s before each phrase, minus your calibrated neutral face, picks the tone and its strength |
+| Facial expressions | `face.expression[].scores` (8 types, 0 to 100) | The average over the 1.5 s before each phrase picks the voice and its strength: the nearest of your taught faces (all 8 scores), or the SDK's labels minus your calibrated neutral face if you haven't taught it |
 | Upper-chest breathing trace | `breathing.upperTrace` | Each phrase after the first starts at your next out-breath |
 | Face validation | `validationStatus` | Face not readable: neutral voice, and the page says why |
 | Breathing rate | `breathing.rate` | Shown on the page; no out-breath seen for 8 s switches pacing to a fixed 1 s pause until two out-breaths are seen again |
@@ -26,6 +30,7 @@ Four voices: neutral, happy, asking, low. A smile gives happy; raised brows or a
 ## Setup
 
 ```bash
+git clone https://github.com/Labreo/tone && cd tone
 npm install
 ```
 
@@ -57,7 +62,7 @@ npm run replay
 
 ## Camera check
 
-A guided 6-minute check of how well your face and breathing come through: 18 held expressions, 2 minutes of paced breathing, 1 minute of free breathing. It saves numbers only to `recordings/`.
+A guided 6-minute check of how well your face and breathing come through: 18 held expressions, 2 minutes of paced breathing, 1 minute of free breathing. It saves numbers only to `recordings/`. At the end, **Teach Tone these faces** keeps the average 8 expression scores of each face in `profiles/face.json`, and the main page then reads your face against them.
 
 ```bash
 npm run check
@@ -67,6 +72,7 @@ Then score it:
 
 ```bash
 npm run check-report -- recordings/tone-check-<time>.jsonl
+npm run check-report -- recordings/<second check>.jsonl --profile profiles/<faces taught earlier>.json
 ```
 
 The report gives the tone Tone chose for each held expression, how many paced out-breaths it found and how late, and its breathing count against the SDK's rate.
@@ -96,9 +102,9 @@ npm run typecheck
 - **Consent:** the camera stays off until you press Start camera on a consent screen that says what is read and why. Stop camera turns it off.
 - **Processing:** video is processed on your Mac by the SmartSpectra SDK. Tone never asks the SDK for video output and never records audio.
 - **Camera preview:** optional and off by default on the main page. It is the browser's own copy of the camera, shown only on that page (with a blur option) and never sent or saved.
-- **Storage:** none by default. Typed text is never stored. If you tick "Save signal values", numbers only (expression scores, the breathing trace, face status) go to `recordings/` in this folder.
+- **Storage:** none by default. Typed text is never stored. If you tick "Save signal values", numbers only (expression scores, the breathing trace, face status) go to `recordings/` in this folder. Taught faces are 48 numbers in `profiles/face.json`; no image of your face is kept.
 - **Sharing:** none. Tone uploads nothing, and its page listens on 127.0.0.1 only.
-- **Retention and deletion:** saved files stay until you press "Delete my saved files" or delete them yourself.
+- **Retention and deletion:** saved files and taught faces stay until you press "Delete my saved files" or delete them yourself.
 - **SDK telemetry:** off (`enableTelemetry: false`). The SDK still contacts Presage to check the API key, to check usage during the session, and to download its expression model each session (it is not stored on disk). Tone itself sends nothing to Presage or anywhere else.
 - **AI services:** none. Speech is made on your Mac by macOS.
 

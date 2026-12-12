@@ -2,16 +2,15 @@
 title: "My webcam thought my raised eyebrows were \"neutral\", so I taught it my face. Now my typed words come out in my tone of voice."
 published: false
 tags: devchallenge, presagechallenge, accessibility, webdev
-cover_image: <!-- NEEDS: cover image (face with three expression thumbnails and the three waveforms of "Really?") -->
+cover_image: https://raw.githubusercontent.com/Labreo/tone/main/docs/post/figures/cover.png
 ---
 
 <!--
 DRAFT. Everything marked NEEDS waits on a recording or a decision from Kanak.
 Every number below comes from spikes/NOTES.md or `npm run check-report`; none is estimated.
-Check the challenge tag name on the live challenge page before publishing.
 -->
 
-*This is a submission for the [Presage SmartSpectra Challenge: Round Two](https://dev.to/challenges/presage).*
+*This is a submission for the [Presage SmartSpectra Challenge: Round Two](https://dev.to/challenges/presage-2026-12-09).*
 
 ## What I Built
 
@@ -26,6 +25,17 @@ Two things I didn't plan for turned out to matter most, and both came from measu
 3. **The out-breath is the peak of the chest trace, not the longer half.** My first rule picked the wrong turn of the breathing trace and found 1 of 24 paced out-breaths. Measured against the cue, peaks land about 0.4 s after it, so Tone now uses peaks: **22 of 24**, then **23 of 24** in a second session it was never tuned on.
 
 It runs on a Mac with the built-in camera and the macOS voice. Nothing is uploaded by Tone.
+
+### Using it
+
+![Tone's page replaying my recorded camera check. A smile is read as Happy 95% through my taught faces; the breathing trace marks out-breath starts; the Spoken list says "Really" was said in the happy voice, started at once, pitch 60 to 56, 215 words a minute.](https://raw.githubusercontent.com/Labreo/tone/main/docs/post/figures/page-replay.png)
+
+- **Type, then speak.** Cmd+Enter speaks. Your face picks one of four voices and how strongly; the 1.5 s before each phrase decides, so you can set your face, then press Speak.
+- **You can always overrule it.** Four tone buttons (Option+1 to 4) win over your face until you hand control back with Option+0. A face read wrongly never gets the last word.
+- **It tells you why.** Every spoken phrase is listed with its voice, whether your face or a button chose it, how strong it was, whether it waited for an out-breath, and the pitch and speed used.
+- **It says what's wrong.** If your face or chest isn't in view, the page says how to sit instead of guessing. If no out-breath shows for 8 s, pacing falls back to a fixed pause and the page says so.
+- **Teach it once.** A 6-minute camera check ends with "Teach Tone these faces"; after that the page reads your face with your own faces. You can switch back to the SDK's labels with one tick.
+- **No camera handy?** `npm run replay` runs the whole page from a recorded signal file.
 
 ## Demo
 
@@ -55,7 +65,7 @@ npm install
 echo "PRESAGE_API_KEY=your-key" > .env       # free key from physiology.presagetech.com
 npm start                                     # opens the consent page on 127.0.0.1:8780
 npm run check                                 # optional 6-minute camera check, then "Teach Tone these faces"
-npm test                                      # 91 tests
+npm test                                      # 94 tests
 ```
 
 No camera? `npm run replay` plays a recorded signal file through the same engine.
@@ -153,6 +163,8 @@ Two fixes got it there, both from my own recording. My first rule treated the lo
 **Best Accessibility or Wellbeing Use.** Tone gives tone of voice back to people who speak by typing. It uses two live SmartSpectra signals at once: expressions for what to say it like, breathing for when to say it. And it adapts to the person's own face instead of assuming everyone's face matches the labels.
 
 ## Consent and Data Handling
+
+![Tone's consent screen, shown before the camera turns on: what Tone reads, what it does with it, what it does not do, what leaves the Mac, saving, taught faces, camera preview, and that the tone buttons always win.](https://raw.githubusercontent.com/Labreo/tone/main/docs/post/figures/consent.png)
 
 - **Consent:** the camera stays off until you press Start camera on a screen that says what is read and why. Stop camera turns it off. The tone buttons always win over your face.
 - **What is read:** facial expression scores and the upper-chest breathing trace, through the SmartSpectra SDK, only to choose a voice and pace phrases. Tone makes no judgement about health or feelings.
