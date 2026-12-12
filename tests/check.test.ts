@@ -139,6 +139,24 @@ describe('analyzeBreath', () => {
     expect(r.cues).toBe(cues.filter((c) => c.t >= 60000).length);
   });
 
+  it('uses peaks as out-breath starts even when the bottom of each breath is a long pause (measured live)', () => {
+    // Inhale 2 s up, exhale: down in 1 s, then a 2 s noisy pause at the bottom. Troughs land anywhere
+    // in the pause, so "the longer phase is the exhale" picks troughs. Peaks stay sharp.
+    const ev: SignalEvent[] = [];
+    const cues: Mark[] = [];
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) - 0.5;
+    for (let t = 0; t < 120000; t += 33) {
+      const ph = (t % 5000) / 5000;
+      const v = ph < 0.4 ? -1 + 2 * (ph / 0.4) : ph < 0.6 ? 1 - 2 * ((ph - 0.4) / 0.2) : -1 + 0.25 * rnd();
+      ev.push({ kind: 'breath', t, value: v });
+    }
+    for (let c = 0; c < 24; c++) cues.push({ t: c * 5000 + 2000, label: 'exhale' });
+    const r = analyzeBreath(ev, [{ t: 0, label: 'paced-start' }, ...cues, { t: 120000, label: 'paced-end' }]);
+    expect(r.hits).toBeGreaterThanOrEqual(21);
+    expect(Math.abs(r.medianLatencyMs!)).toBeLessThan(800);
+  });
+
   it('counts free-breathing onsets per minute', () => {
     const { ev } = paced(0, 12); // 60 s at 12/min
     const r = analyzeBreath(ev, [{ t: 0, label: 'free-start' }, { t: 60000, label: 'free-end' }]);

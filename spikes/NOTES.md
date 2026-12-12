@@ -61,3 +61,27 @@
 
 - The check passed the framing gate and ran to expression 11 of 18. Expression readings stopped 16 s into the check (one hold scored), breathing at 74 s, and the SDK reported "A network error occurred during SmartSpectra processing" only at 130 s; three retries then failed. This Mac reached Presage fine minutes later (15/15 requests, 0.8 s each; 0% packet loss).
 - Fixed: a watchdog restarts the SDK after 15 s with no readings, or no expression readings while the face is found; eight retries over about 3 minutes, reset whenever readings flow; the check page pauses a step whose readings drop, marks it void, and redoes it; scoring skips voided steps.
+
+## Third live run: full camera check completed (2026-12-12 11:36, Kanak)
+
+`recordings/tone-check-2026-12-12T06-06-36-756Z.jsonl` (git-ignored). Face readable in 100% of status updates; 5 steps voided by dropouts and redone.
+
+### Expressions, 18 holds (3 per expression), scored over each hold after 1 s reaction time
+
+| Asked for | Presage labels, fixed mapping | Per-user nearest centroid, leave-one-out |
+|---|---|---|
+| happy (smile) | 3/3 | 3/3 |
+| sad | 2/3 | 2/3 |
+| surprise (raised brows, "asking") | 0/3 | 3/3 |
+| angry ("firm") | 1/3 | 2/3 |
+| fear ("worried") | 0/3 | 0/3 (2 read as surprise) |
+| neutral (relaxed) | 0/3 | 2/3 |
+| **All** | **6/18** | **12/18** (74% of 1.5 s windows) |
+
+Raw SDK scores explain it: smiles score happy 99; raised brows score neutral 70 to 93 with surprise near 2; the relaxed face scores sad 41 to 63 (calibration window: sad 31); the worried face scores neutral, once surprise 53. Each expression still has its own pattern across the 8 scores, which a per-user centroid uses. One person, 3 reps each: small sample.
+
+### Breathing
+
+- Peaks of the upper-chest trace fall 0.41 s after the paced "breathe out" cue (IQR 0.22 to 0.88 s); troughs are smeared by the pause at the bottom of each breath (IQR -2.1 to 2.1 s). The "longer phase is the exhale" rule picked troughs: wrong. Fixed: out-breaths always start at peaks.
+- After the fix: 22 of 24 paced exhale cues found, 1 extra, median delay 0.41 s. SDK rate 11.8/min while paced at 12.
+- Free breathing: Tone counts 7.0 onsets/min against the SDK's 12.5. Shallow natural breaths likely fall under the 30% hysteresis. Open.

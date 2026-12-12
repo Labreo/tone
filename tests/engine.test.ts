@@ -23,6 +23,17 @@ function setup() {
 }
 
 describe('Engine', () => {
+  it('keeps peaks as out-breath starts after calibration, whatever the phase lengths', () => {
+    const s = setup();
+    // Rises (3 s) longer than falls (2 s): the old duration rule would switch to troughs.
+    for (let t = 0; t < 30000; t += 33) {
+      const ph = (t % 5000) / 5000;
+      s.engine.ingest({ kind: 'breath', t, value: ph < 0.6 ? -1 + 2 * (ph / 0.6) : 1 - 2 * ((ph - 0.6) / 0.4) });
+    }
+    s.engine.calibrate(0, 30000);
+    expect(s.engine.gate.polarity).toBe('peak');
+  });
+
   it('speaks the first phrase at once in the tone of the face', async () => {
     const s = setup();
     s.face(0, 2000, { happy: 90 });

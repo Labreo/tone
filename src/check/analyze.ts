@@ -73,7 +73,10 @@ export function matchOnsets(cues: number[], onsets: number[], toleranceMs: numbe
 }
 
 export interface BreathResult {
-  polarity: 'peak' | 'trough' | null;
+  /** Out-breath starts are scored at peaks. */
+  polarity: 'peak';
+  /** What the older "longer phase is the exhale" rule would have picked (diagnostic). */
+  durationRule: 'peak' | 'trough' | null;
   cues: number;
   hits: number;
   missed: number;
@@ -106,11 +109,11 @@ const rates = (events: SignalEvent[], from: number, to: number) =>
 export function analyzeBreath(events: SignalEvent[], marks: Mark[], toleranceMs = 1500): BreathResult {
   const [ps, pe] = section(marks, 'paced-start', 'paced-end');
   const [fs, fe] = section(marks, 'free-start', 'free-end');
-  const r: BreathResult = { polarity: null, cues: 0, hits: 0, missed: 0, extra: 0, medianLatencyMs: null, latenciesMs: [], sdkRateMedian: null, freeOnsetsPerMin: null, freeSdkRateMedian: null };
+  const r: BreathResult = { polarity: 'peak', durationRule: null, cues: 0, hits: 0, missed: 0, extra: 0, medianLatencyMs: null, latenciesMs: [], sdkRateMedian: null, freeOnsetsPerMin: null, freeSdkRateMedian: null };
   if (ps != null && pe != null) {
     const turns = turnsBetween(events, ps, pe);
-    r.polarity = estimatePolarity(turns);
-    const onsets = turns.filter((t) => t.type === (r.polarity ?? 'peak')).map((t) => t.t);
+    r.durationRule = estimatePolarity(turns);
+    const onsets = turns.filter((t) => t.type === 'peak').map((t) => t.t);
     const cues = marks.filter((m) => m.label === 'exhale' && m.t >= ps && m.t <= pe).map((m) => m.t);
     const m = matchOnsets(cues, onsets, toleranceMs);
     r.cues = cues.length; r.hits = m.hits.length; r.missed = m.missed.length; r.extra = m.extra.length;
@@ -120,8 +123,7 @@ export function analyzeBreath(events: SignalEvent[], marks: Mark[], toleranceMs 
   }
   if (fs != null && fe != null) {
     const turns = turnsBetween(events, fs, fe);
-    const pol = r.polarity ?? estimatePolarity(turns) ?? 'peak';
-    r.freeOnsetsPerMin = turns.filter((t) => t.type === pol).length / ((fe - fs) / 60000);
+    r.freeOnsetsPerMin = turns.filter((t) => t.type === 'peak').length / ((fe - fs) / 60000);
     r.freeSdkRateMedian = rates(events, fs, fe);
   }
   return r;

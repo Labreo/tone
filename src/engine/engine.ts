@@ -1,5 +1,5 @@
 import type { FaceStatus, SignalEvent, Tone } from '../types';
-import { BreathGate, ExhaleDetector, estimatePolarity, type Turn } from './breath';
+import { BreathGate, ExhaleDetector, type Turn } from './breath';
 import { ExpressionWindow } from './expression';
 import { splitPhrases, type Phrase } from './phrases';
 import { prosodyFor, toSayText, type Prosody } from './prosody';
@@ -66,12 +66,14 @@ export class Engine {
     this.emit({ type: 'turn', turn, onset: turn.type === this.gate.polarity });
   }
 
-  /** Resting face and breath between two times become the baseline. */
+  /**
+   * The resting face between two times becomes the baseline. Out-breaths always start at peaks
+   * of the SDK's upper-chest trace: in a paced-breathing check, peaks fell 0.41 s after the cue,
+   * while the "longer phase is the exhale" rule picked troughs (spikes/NOTES.md).
+   */
   calibrate(from: number, to: number) {
     this.expressions.calibrate(from, to);
-    const pol = estimatePolarity(this.turns.filter((x) => x.t >= from && x.t <= to));
-    if (pol) this.gate.polarity = pol;
-    this.emit({ type: 'calibrated', polarity: pol, t: to });
+    this.emit({ type: 'calibrated', polarity: this.gate.polarity, t: to });
   }
 
   /** Signals are starting (camera on or replay started). */

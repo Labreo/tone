@@ -31,7 +31,8 @@ for (const t of tones) {
 const b = analyzeBreath(events, marks);
 console.log(`\n### Breathing\n`);
 console.log('| Measure | Value |\n|---|---|');
-console.log(`| Out-breath starts at the trace's | ${b.polarity === 'trough' ? 'low point' : b.polarity === 'peak' ? 'high point' : 'unknown (too few breaths)'} |`);
+console.log(`| Out-breath starts scored at | the trace's high points |`);
+console.log(`| Old "longer phase" rule would have picked | ${b.durationRule === 'trough' ? 'low points (wrong)' : b.durationRule === 'peak' ? 'high points' : 'not enough breaths'} |`);
 console.log(`| Paced exhale cues found (within 1.5 s) | ${b.hits} of ${b.cues} |`);
 console.log(`| Extra onsets (no cue nearby) | ${b.extra} |`);
 console.log(`| Median detection delay after the cue | ${b.medianLatencyMs == null ? '–' : `${(b.medianLatencyMs / 1000).toFixed(2)} s`} |`);
