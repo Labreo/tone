@@ -25,6 +25,15 @@ function run(samples: [number, number][], d = new ExhaleDetector()) {
 }
 
 describe('ExhaleDetector', () => {
+  it('keeps counting when deep paced breaths give way to shallow normal ones (measured live)', () => {
+    // Live check: paced breaths spanned ~9.4 units, the normal breaths after them 0.1 to 2.4.
+    // A long range window kept the deep swings and missed most of the shallow breaths for seconds.
+    const deep = trace(12, 30, { noise: 0.05 }).map(([t, v]) => [t, v * 4.5] as [number, number]);
+    const shallow = trace(12, 30, { noise: 0.05, t0: 30000 }).map(([t, v]) => [t, v * 0.5] as [number, number]);
+    const peaks = run([...deep, ...shallow]).filter((x) => x.type === 'peak' && x.t >= 30000 && x.t < 45000);
+    expect(peaks.length).toBeGreaterThanOrEqual(2); // 3 breaths in those 15 s
+  });
+
   it('finds one peak per breath at 12 breaths per minute', () => {
     const peaks = run(trace(12, 60)).filter((x) => x.type === 'peak');
     expect(peaks.length).toBeGreaterThanOrEqual(11);

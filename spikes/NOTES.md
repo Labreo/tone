@@ -84,4 +84,8 @@ Raw SDK scores explain it: smiles score happy 99; raised brows score neutral 70 
 
 - Peaks of the upper-chest trace fall 0.41 s after the paced "breathe out" cue (IQR 0.22 to 0.88 s); troughs are smeared by the pause at the bottom of each breath (IQR -2.1 to 2.1 s). The "longer phase is the exhale" rule picked troughs: wrong. Fixed: out-breaths always start at peaks.
 - After the fix: 22 of 24 paced exhale cues found, 1 extra, median delay 0.41 s. SDK rate 11.8/min while paced at 12.
-- Free breathing: Tone counts 7.0 onsets/min against the SDK's 12.5. Shallow natural breaths likely fall under the 30% hysteresis. Open.
+- Free breathing: Tone counted 7.0 onsets/min against the SDK's 12.5. Cause: the trace spanned 9.4 units while paced but 0.1 to 2.4 in normal breathing straight after, and the detector's 12 s range window kept the paced swing, so shallow breaths never cleared 30% of it. `spikes/breath-tune.ts` swept window, hysteresis and smoothing: an 8 s window alone gives 13.0/min with the paced result unchanged (22 of 24, 1 extra). Lower hysteresis scores higher here (24 of 24 at 0.15) but was not taken: it would also pass more noise as breaths, and one recording is too little to tune three settings on. Fixed: window 8 s. Tuned on this one recording; the next check is the test.
+
+### Face profile ("teach Tone your faces")
+
+Built from the finding above: the profile keeps the mean 8-score vector per taught face; live, the nearest taught face sets the tone and strength is the position along the line from the relaxed face to it. Same-session leave-one-out on this check: **12 of 18** (SDK labels: 6 of 18). The check page now ends with "Teach Tone these faces"; the main page has a switch between taught faces and the SDK's labels. `npm run check-report -- <new check> --profile profiles/face.json` scores a later session against a profile taught earlier, the honest number for the post.

@@ -6,7 +6,11 @@ export interface DetectorOptions {
   alpha?: number;
   /** A turn needs the trace to come back by this share of the recent range. */
   hysteresis?: number;
-  /** Rolling window for the range, ms. */
+  /**
+   * Rolling window for the range, ms. 8 s: after deep paced breaths, a 12 s window kept their swing
+   * and missed shallow normal breaths (7.0/min against the SDK's 12.5); 8 s gives 13.0/min with the
+   * same paced result, 22 of 24 cues (spikes/NOTES.md, breath-tune.ts).
+   */
   windowMs?: number;
   /** Minimum time between two turns of the same type, ms. */
   refractoryMs?: number;
@@ -35,7 +39,7 @@ export class ExhaleDetector {
   private last: Record<Turn['type'], number> = { peak: -Infinity, trough: -Infinity };
 
   constructor(opts: DetectorOptions = {}) {
-    this.o = { alpha: 0.2, hysteresis: 0.3, windowMs: 12_000, refractoryMs: 1500, gapMs: 1500, warmupMs: 4000, ...opts };
+    this.o = { alpha: 0.2, hysteresis: 0.3, windowMs: 8_000, refractoryMs: 1500, gapMs: 1500, warmupMs: 4000, ...opts };
   }
 
   reset(t: number) {
