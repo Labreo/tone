@@ -46,6 +46,7 @@ let turnBuf: (Turn & { onset: boolean })[] = [];
 let face: { status: FaceStatus; t: number } = { status: 'no_face', t: 0 };
 let rate: { bpm: number; stable: boolean } | null = null;
 let recorder: Recorder | null = null;
+let recorderFile: string | null = null;
 let running = false;
 
 const engine = new Engine({
@@ -97,6 +98,7 @@ function setRecording(on: boolean, kind: 'session' | 'check' = 'session') {
     mkdirSync(REC_DIR, { recursive: true });
     const file = join(REC_DIR, `tone-${kind === 'check' ? 'check-' : ''}${new Date().toISOString().replace(/[:.]/g, '-')}.jsonl`);
     recorder = new Recorder(file, { source: replayer ? 'replay' : 'live', kind });
+    recorderFile = file;
     send({ type: 'recording', on: true, file: basename(file) });
   } else if (!on && recorder) {
     recorder.close();
@@ -151,6 +153,13 @@ wss.on('connection', (ws) => {
         if (typeof m.label === 'string' && /^[\w:-]{1,40}$/.test(m.label)) recorder?.mark(now(), m.label);
         break;
       case 'delete': send({ type: 'deleted', count: deleteRecordings() }); break;
+      case 'delete-last': {
+        // A check stopped before it began: drop its file, it holds no protocol.
+        const f = recorder ? recorderFile : null;
+        setRecording(false);
+        if (f && existsSync(f)) unlinkSync(f);
+        break;
+      }
     }
   });
 });

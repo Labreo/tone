@@ -50,3 +50,9 @@
 
 - Asking and worried both rise and sit high; they differ mainly in loudness and rate, so they are the pair most likely to be confused.
 - Neutral is quieter than plain `say` (volume 0.8 vs 1.0).
+
+## First live camera run (2026-12-12, Kanak, Terminal.app)
+
+- Camera opened. Validation codes over 57 s: kChestNotVisible 918, kFaceTooLow 768, kFaceTooHigh 30, kOk 2. The SDK wants head and upper chest in frame; Tone had no hints for codes 4, 7, 15, 16, so the page showed nothing useful. Fixed: hints added; kChestNotVisible counts as a readable face (expressions need no chest).
+- Presage side: device pairing POST timed out (5 s), "Usage verification failed. Status code: 0", then the expressions model fetch returned 503 "Model not available. Please retry." five times; the SDK went into an invalid state. Hosts answered 200 from this Mac minutes later. Fixed: Tone retries with a fresh SDK after 5, 10 and 20 s, then shows Try again.
+- The expression model is not bundled (only face/pose landmark models ship in the package) and is not cached on disk: every session downloads it.

@@ -16,7 +16,7 @@ const PACED_CYCLES = QUICK ? 6 : 24; // full: 2 min at 12 breaths/min
 const IN_MS = 2000, OUT_MS = 3000;
 const FREE_MS = QUICK ? 15000 : 60000;
 
-let ws, faceOk = false, file = '', aborted = false;
+let ws, faceOk = false, exprOk = false, hint = '', file = '', aborted = false, started = false;
 const send = (o) => ws.readyState === 1 && ws.send(JSON.stringify(o));
 const mark = (label) => send({ type: 'mark', label });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -29,10 +29,13 @@ function connect() {
       const x = JSON.parse(m.data);
       if (x.type === 'signals') {
         faceOk = x.face.status === 'ok';
+        exprOk = !!x.tone; // expression readings arrived in the last 1.5 s
         $('face').textContent = faceOk ? 'face found' : `face: ${x.face.status.replace('_', ' ')}`;
         $('face').classList.toggle('bad', !faceOk);
-      } else if (x.type === 'status' && x.status.error) {
-        $('sub').textContent = x.status.error;
+      } else if (x.type === 'status') {
+        hint = x.status.hint || '';
+        $('err').hidden = !x.status.error;
+        $('errtext').textContent = x.status.error || '';
       } else if (x.type === 'recording' && x.file) {
         file = x.file;
       }
@@ -54,14 +57,22 @@ async function countdown(ms) {
   progress(ms);
 }
 
-async function waitForFace() {
-  show('Getting ready', 'Look at the camera', 'Waiting for the camera to find your face…');
-  const start = Date.now();
-  while (!aborted && !faceOk) {
-    if (Date.now() - start > 20000) { $('sub').textContent = 'Still no face. Check the light and that the camera is not covered.'; }
+// Ready = face found AND expression readings flowing (the expression model downloads from
+// Presage once a face is seen, which can take a while or fail on their side).
+async function waitForReadings() {
+  show('Getting ready', 'Look at the camera', '');
+  let okSince = 0;
+  while (!aborted) {
+    // The check also needs the chest in view (breathing), so wait for the SDK's plain "Face found".
+    const framed = hint === 'Face found' || hint.startsWith('Replay');
+    const ready = faceOk && exprOk && framed;
+    okSince = ready ? okSince || Date.now() : 0;
+    if (okSince && Date.now() - okSince > 2000) break; // steady for 2 s
+    $('sub').textContent = !faceOk || !framed ? (hint || 'Starting the camera…')
+      : !exprOk ? 'Face found. Waiting for expression readings (Presage is loading its model)…'
+      : 'Readings coming in…';
     await sleep(200);
   }
-  await sleep(2000); // let the SDK settle
 }
 
 async function breathe(ms, label) {
@@ -96,8 +107,9 @@ async function run() {
   await connect();
   send({ type: 'start' });
   send({ type: 'record', on: true, kind: 'check' });
-  await waitForFace();
+  await waitForReadings();
   if (aborted) return;
+  started = true;
 
   show('Step 1 of 4', 'Relax your face', 'Breathe normally and look at the camera.');
   mark('calibrate-start'); send({ type: 'calibrate' });
@@ -135,8 +147,16 @@ function finish() {
   send({ type: 'record', on: false });
   send({ type: 'stop' });
   $('run').hidden = true; $('done').hidden = false;
+  if (!started) {
+    $('done-h').textContent = 'Stopped before the check began';
+    $('done-p').textContent = 'Nothing useful was recorded. Reload the page to start again.';
+    send({ type: 'delete-last' });
+    return;
+  }
   $('file').textContent = file || 'recordings/tone-check-….jsonl';
 }
+
+$('retry').onclick = () => { $('err').hidden = true; send({ type: 'start' }); };
 
 $('begin').onclick = run;
 $('abort').onclick = () => { aborted = true; finish(); };
