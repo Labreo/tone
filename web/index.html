@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tone</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>Tone</h1>
+  <p class="tag">Type it. Your face sets the tone, your breath sets the pace.</p>
+  <span id="mode" class="pill">connecting</span>
+</header>
+
+<section id="consent" class="card" aria-labelledby="consent-h">
+  <h2 id="consent-h">Before the camera turns on</h2>
+  <ul>
+    <li><strong>What Tone reads:</strong> your facial expression and the rise and fall of your upper chest, from this Mac's camera, through the Presage SmartSpectra SDK.</li>
+    <li><strong>What it does with them:</strong> sets the pitch, pace and loudness of the sentence you type, and starts each phrase of a long text as you breathe out.</li>
+    <li><strong>What it does not do:</strong> no video or audio is saved, your typed text is never stored, nothing is uploaded by Tone, and it makes no judgement about health or feelings. It reads expressions only to choose a voice.</li>
+    <li><strong>What leaves this Mac:</strong> the SDK checks the API key with Presage, checks usage with Presage during the session (so Tone needs an internet connection while the camera is on), and downloads its expression model. Presage's optional telemetry is turned off.</li>
+    <li><strong>Saving:</strong> off unless you tick "Save signal values" below. Saved files hold numbers only (expression scores and the breathing trace) and stay in this folder until you delete them.</li>
+    <li><strong>Your faces:</strong> if you teach Tone your faces at the end of the camera check, it keeps 8 average expression scores per face in <code>profiles/face.json</code>, on this Mac only. No picture of your face is kept. "Delete my saved files" removes it too.</li>
+    <li><strong>Camera preview:</strong> off unless you tick "Show camera preview". It is the browser's own copy of the camera, shown only on this page and never sent or saved.</li>
+    <li><strong>You stay in charge:</strong> the tone buttons always win over your face, and Stop turns the camera off.</li>
+  </ul>
+  <button id="agree" class="primary">Start camera</button>
+</section>
+
+<main id="app" hidden>
+  <section class="card compose">
+    <label for="text" class="sr">What to say</label>
+    <textarea id="text" rows="3" placeholder="Type what you want to say…">Really?</textarea>
+    <div class="row">
+      <button id="speak" class="primary" title="Speak (Cmd+Enter)">Speak</button>
+      <button id="cancel" title="Stop speaking (Esc)">Stop speaking</button>
+      <span class="hint">Cmd+Enter speaks · Esc stops · Option+1…4 picks a tone, Option+0 back to face</span>
+    </div>
+    <div class="row tones" role="radiogroup" aria-label="Tone">
+      <button class="tone on" data-tone="" role="radio" aria-checked="true">Face <kbd>0</kbd></button>
+      <button class="tone" data-tone="neutral" role="radio" aria-checked="false">Neutral <kbd>1</kbd></button>
+      <button class="tone" data-tone="happy" role="radio" aria-checked="false">Happy <kbd>2</kbd></button>
+      <button class="tone" data-tone="asking" role="radio" aria-checked="false">Asking <kbd>3</kbd></button>
+      <button class="tone" data-tone="low" role="radio" aria-checked="false" title="Sad or firm face">Low <kbd>4</kbd></button>
+    </div>
+  </section>
+
+  <div id="banner" class="banner" role="status" hidden></div>
+
+  <section class="grid">
+    <div class="card">
+      <h2>Your face now</h2>
+      <figure id="pv-box" class="preview" hidden>
+        <video id="pv-video" muted playsinline aria-label="Camera preview, stays in this browser"></video>
+        <figcaption><span id="pv-tone" class="pv-tone"></span><span id="pv-badge" class="pv-badge">Live · Presage SmartSpectra</span></figcaption>
+      </figure>
+      <p id="pv-status" class="muted"></p>
+      <div class="now"><span id="tone-now" class="big">–</span><span id="tone-strength" class="muted"></span></div>
+      <div id="bars" class="bars"></div>
+      <p id="face-hint" class="muted">Camera off</p>
+      <p class="row profile"><label><input type="checkbox" id="use-profile" disabled> Read my faces with the faces I taught</label> <span id="profile-note" class="muted">Not taught yet: run the <a href="/check/">camera check</a>.</span></p>
+    </div>
+    <div class="card">
+      <h2>Your breath <span id="pacing" class="pill">breath pacing</span></h2>
+      <canvas id="trace" width="560" height="140" aria-label="Breathing trace with out-breath starts marked"></canvas>
+      <p class="muted"><span id="rate">–</span> · <span class="dot onset"></span> out-breath starts · <span class="dot phrase"></span> phrase starts</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Spoken</h2>
+    <ol id="log" class="log"></ol>
+  </section>
+
+  <section class="card row controls">
+    <button id="calibrate">Calibrate (5 s, relaxed face)</button>
+    <label><input type="checkbox" id="pv-toggle"> Show camera preview</label>
+    <label><input type="checkbox" id="pv-blur"> Blur my face</label>
+    <label><input type="checkbox" id="record"> Save signal values</label>
+    <button id="delete">Delete my saved files</button>
+    <button id="stop">Stop camera</button>
+    <span id="calib" class="muted"></span>
+  </section>
+</main>
+
+<script src="/preview.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

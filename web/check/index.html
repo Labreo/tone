@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tone camera check</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  .stage { text-align: center; padding: 32px 16px; }
+  .prompt { font-size: 44px; font-weight: 700; margin: 8px 0; }
+  .sub { font-size: 20px; color: var(--muted); min-height: 1.5em; }
+  .count { font-size: 64px; font-variant-numeric: tabular-nums; margin-top: 12px; }
+  .circle { width: 220px; height: 220px; border-radius: 50%; background: var(--accent); opacity: 0.85; margin: 24px auto; transform: scale(0.45); }
+  .progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 16px; }
+  .progress i { display: block; height: 100%; background: var(--accent); width: 0; }
+  .face { font-size: 14px; }
+  .face.bad { color: var(--warn); font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Camera check</h1>
+  <p class="tag">About 6 minutes. Sit back so your head and the top of your chest are in view, face in the upper half of the picture, in even light.</p>
+  <span id="face" class="pill face">camera off</span>
+</header>
+
+<section id="intro" class="card">
+  <h2>What happens</h2>
+  <ol>
+    <li><strong>Relax (5 s)</strong> so Tone learns your resting face.</li>
+    <li><strong>18 expressions</strong>, 4 seconds each: the page names one, you hold it, then relax.</li>
+    <li><strong>Paced breathing (2 min)</strong>: breathe in while the circle grows, out while it shrinks.</li>
+    <li><strong>Normal breathing (1 min)</strong>: breathe however you like.</li>
+  </ol>
+  <p class="muted">This check saves numbers only (expression scores, the breathing trace, face status and the page's step markers) to <code>recordings/</code> in the Tone folder. No video or audio is saved. Delete the file any time; nothing is uploaded.</p>
+  <p class="muted">The camera preview shows how you are framed; untick it if you prefer. It is the browser's own copy of the camera, shown only on this page and never sent or saved.</p>
+  <div class="row">
+    <label><input type="checkbox" id="pv-toggle" checked> Show camera preview</label>
+    <label><input type="checkbox" id="pv-blur"> Blur my face</label>
+  </div>
+  <div class="row"><button id="begin" class="primary">Start camera and begin</button></div>
+</section>
+
+<section id="run" class="card stage" hidden>
+  <div id="err" class="banner" hidden><span id="errtext"></span> <button id="retry">Try again</button></div>
+  <figure id="pv-box" class="preview" style="max-width:320px;margin:0 auto 12px" hidden>
+    <video id="pv-video" muted playsinline aria-label="Camera preview, stays in this browser"></video>
+    <figcaption><span></span><span class="pv-badge">Head and top of chest in view</span></figcaption>
+  </figure>
+  <p id="pv-status" class="muted"></p>
+  <div id="step" class="muted"></div>
+  <div id="prompt" class="prompt"></div>
+  <div id="sub" class="sub"></div>
+  <div id="circle" class="circle" hidden></div>
+  <div id="count" class="count"></div>
+  <div class="progress"><i id="bar"></i></div>
+  <div class="row" style="justify-content:center"><button id="abort">Stop</button></div>
+</section>
+
+<section id="done" class="card" hidden>
+  <h2 id="done-h">Done</h2>
+  <p id="done-p">Saved <code id="file"></code>. The camera is off.</p>
+  <div id="teach-box">
+    <p>Tone can learn your faces from this check, so it reads them the way your face makes them. It keeps 8 average expression scores per face, on this Mac only, and no picture.</p>
+    <button id="teach" class="primary">Teach Tone these faces</button>
+    <p id="teach-out" class="muted" role="status"></p>
+  </div>
+</section>
+
+<script src="/preview.js"></script>
+<script src="check.js"></script>
+</body>
+</html>

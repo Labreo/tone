@@ -6,3 +6,6 @@ eval/results/
 spikes/out/
 web/listen/clips/
 profiles/
+
+# App pages are source code; the hackathons repo ignores *.html for notes only.
+!web/**/*.html

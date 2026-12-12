@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tone listening test</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><h1>Listening test</h1><p class="tag">Which tone was the speaker going for? Nothing is sent anywhere: your answers download as a file at the end.</p></header>
+<section class="card" id="intro">
+  <p>You will hear <span id="n">24</span> short clips in random order. Some sound alike; that is part of the test. Pick the tone you think was meant. You can replay a clip as often as you like.</p>
+  <label>Your initials (optional, stays in the file): <input id="who" maxlength="6"></label>
+  <div class="row"><button id="begin" class="primary">Begin</button></div>
+</section>
+<section class="card" id="trial" hidden>
+  <h2>Clip <span id="i">1</span> of <span id="of">24</span></h2>
+  <div class="row"><button id="play" class="primary">Play</button></div>
+  <div class="row tones" id="choices"></div>
+</section>
+<section class="card" id="done" hidden>
+  <h2>Thank you</h2>
+  <p>Your answers were saved to your Downloads as <code id="fname"></code>. Send that file to the person running the test.</p>
+</section>
+<script>
+const $ = (id) => document.getElementById(id);
+let man, order, k = 0, answers = [], audio;
+fetch('clips/manifest.json').then((r) => r.json()).then((m) => {
+  man = m; $('n').textContent = $('of').textContent = m.clips.length;
+  $('choices').innerHTML = m.tones.map((t) => `<button class="tone" data-t="${t}">${t}</button>`).join('');
+  document.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => answer(b.dataset.t));
+});
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function play() { audio && audio.pause(); audio = new Audio('clips/' + order[k].file); audio.play(); }
+function show() { $('i').textContent = k + 1; play(); }
+function answer(guess) {
+  const c = order[k];
+  answers.push({ file: c.file, sentence: c.sentence, intended: c.intended, condition: c.condition, guess });
+  if (++k < order.length) return show();
+  const blob = new Blob([JSON.stringify({ who: $('who').value, voice: man.voice, at: new Date().toISOString(), answers }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = $('fname').textContent = `tone-listening-${$('who').value || 'anon'}-${Date.now()}.json`;
+  a.click();
+  $('trial').hidden = true; $('done').hidden = false;
+}
+$('begin').onclick = () => { order = shuffle([...man.clips]); $('intro').hidden = true; $('trial').hidden = false; show(); };
+$('play').onclick = play;
+</script>
+</body>
+</html>
