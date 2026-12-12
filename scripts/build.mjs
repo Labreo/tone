@@ -5,6 +5,7 @@ await build({ ...common, entryPoints: ['eval/make-clips.ts'], outfile: 'dist/mak
 await build({ ...common, entryPoints: ['eval/score.ts'], outfile: 'dist/score.js' });
 await build({ ...common, entryPoints: ['eval/check-report.ts'], outfile: 'dist/check-report.js' });
 await build({ ...common, entryPoints: ['eval/teach.ts'], outfile: 'dist/teach.js' });
+await build({ ...common, entryPoints: ['eval/figure-data.ts'], outfile: 'dist/figure-data.js' });
 await build({
   entryPoints: ['src/server.ts'],
   bundle: true,
