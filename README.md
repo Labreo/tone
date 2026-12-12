@@ -95,6 +95,7 @@ npm run typecheck
 
 - **Consent:** the camera stays off until you press Start camera on a consent screen that says what is read and why. Stop camera turns it off.
 - **Processing:** video is processed on your Mac by the SmartSpectra SDK. Tone never asks the SDK for video output and never records audio.
+- **Camera preview:** optional and off by default on the main page. It is the browser's own copy of the camera, shown only on that page (with a blur option) and never sent or saved.
 - **Storage:** none by default. Typed text is never stored. If you tick "Save signal values", numbers only (expression scores, the breathing trace, face status) go to `recordings/` in this folder.
 - **Sharing:** none. Tone uploads nothing, and its page listens on 127.0.0.1 only.
 - **Retention and deletion:** saved files stay until you press "Delete my saved files" or delete them yourself.

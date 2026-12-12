@@ -102,6 +102,7 @@ async function breathe(ms, label) {
 }
 
 async function run() {
+  if ($('pv-toggle').checked) { $('pv-box').hidden = false; if (!(await previewStart())) $('pv-box').hidden = true; }
   total = 5000 + ORDER.length * 8000 + PACED_CYCLES * (IN_MS + OUT_MS) + FREE_MS;
   $('intro').hidden = true; $('run').hidden = false;
   await connect();
@@ -144,6 +145,7 @@ async function run() {
 }
 
 function finish() {
+  TonePreview.stop($('pv-video'));
   send({ type: 'record', on: false });
   send({ type: 'stop' });
   $('run').hidden = true; $('done').hidden = false;
@@ -158,5 +160,11 @@ function finish() {
 
 $('retry').onclick = () => { $('err').hidden = true; send({ type: 'start' }); };
 
+// The check page starts the preview with the check (one click), rather than on the checkbox.
+async function previewStart() {
+  $('pv-video').classList.toggle('blurred', $('pv-blur').checked);
+  return TonePreview.start($('pv-video'), $('pv-status'));
+}
+$('pv-blur').onchange = () => $('pv-video').classList.toggle('blurred', $('pv-blur').checked);
 $('begin').onclick = run;
 $('abort').onclick = () => { aborted = true; finish(); };

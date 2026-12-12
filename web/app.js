@@ -23,6 +23,8 @@ function handle(m) {
   switch (m.type) {
     case 'hello':
       $('mode').textContent = m.mode === 'replay' ? 'replay (recorded signals)' : `live · voice ${m.voice}`;
+      // In replay the readings come from a file, not from the face in the preview: say so on it.
+      $('pv-badge').textContent = m.mode === 'replay' ? 'Replay: readings from a recording' : 'Live · Presage SmartSpectra';
       if (m.running) showApp();
       break;
     case 'status': {
@@ -60,6 +62,7 @@ function onSignals(m) {
 
   const faceOk = m.face.status === 'ok';
   $('tone-now').textContent = faceOk && m.tone ? m.tone.tone : '–';
+  $('pv-tone').textContent = faceOk && m.tone ? `${m.tone.tone}${m.tone.tone !== 'neutral' ? ` ${Math.round(m.tone.strength * 100)}%` : ''}` : '';
   $('tone-strength').textContent = faceOk && m.tone && m.tone.tone !== 'neutral' ? `${Math.round(m.tone.strength * 100)}%` : '';
   const lifted = (m.tone && m.tone.lifted) || {};
   $('bars').innerHTML = EXPRS.map((e) => {
@@ -146,7 +149,8 @@ $('cancel').onclick = () => send({ type: 'cancel' });
 $('calibrate').onclick = () => send({ type: 'calibrate' });
 $('record').onchange = (e) => send({ type: 'record', on: e.target.checked });
 $('delete').onclick = () => send({ type: 'delete' });
-$('stop').onclick = () => { send({ type: 'stop' }); $('consent').hidden = false; $('app').hidden = true; };
+TonePreview.attach({ toggle: $('pv-toggle'), blur: $('pv-blur'), box: $('pv-box'), video: $('pv-video'), status: $('pv-status') });
+$('stop').onclick = () => { $('pv-toggle').checked = false; $('pv-box').hidden = true; TonePreview.stop($('pv-video')); send({ type: 'stop' }); $('consent').hidden = false; $('app').hidden = true; };
 document.querySelectorAll('.tone').forEach((b) => (b.onclick = () => setOverride(b.dataset.tone)));
 const ORDER = ['', 'neutral', 'happy', 'asking', 'sad', 'firm', 'worried'];
 document.addEventListener('keydown', (e) => {
