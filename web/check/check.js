@@ -11,13 +11,13 @@ const FACES = {
 // ?quick runs a 1-minute version for testing the page itself.
 const QUICK = new URLSearchParams(location.search).has('quick');
 const FULL_ORDER = ['happy', 'sad', 'surprise', 'angry', 'fear', 'neutral', 'surprise', 'happy', 'angry', 'sad', 'neutral', 'fear', 'sad', 'fear', 'happy', 'neutral', 'angry', 'surprise'];
-const ORDER = QUICK ? FULL_ORDER.slice(0, 3) : FULL_ORDER;
+const ORDER = QUICK ? ['happy', 'neutral', 'surprise'] : FULL_ORDER; // quick keeps the relaxed face so teaching works
 const PACED_CYCLES = QUICK ? 6 : 24; // full: 2 min at 12 breaths/min
 const IN_MS = 2000, OUT_MS = 3000;
 const FREE_MS = QUICK ? 15000 : 60000;
 
 let ws, faceOk = false, exprOk = false, hint = '', file = '', aborted = false, started = false;
-let errorShown = false, lastBreathAt = 0;
+let errorShown = false, lastBreathAt = 0, taught = false;
 const send = (o) => ws.readyState === 1 && ws.send(JSON.stringify(o));
 const mark = (label) => send({ type: 'mark', label });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -41,6 +41,12 @@ function connect() {
         $('errtext').textContent = x.status.error || '';
       } else if (x.type === 'recording' && x.file) {
         file = x.file;
+      } else if (x.type === 'profile' && taught) {
+        const p = x.profile;
+        $('teach-out').textContent = x.error ? x.error
+          : p.saved ? `Learned ${p.faces.length} faces (${p.faces.map((f) => f.face).join(', ')}). The main page now reads your face with them; you can switch back there.`
+          : '';
+        $('teach').disabled = !x.error;
       }
     };
   });
@@ -193,11 +199,13 @@ function finish() {
     $('done-h').textContent = 'Stopped before the check began';
     $('done-p').textContent = 'Nothing useful was recorded. Reload the page to start again.';
     send({ type: 'delete-last' });
+    $('teach-box').hidden = true;
     return;
   }
   $('file').textContent = file || 'recordings/tone-check-….jsonl';
 }
 
+$('teach').onclick = () => { taught = true; $('teach').disabled = true; $('teach-out').textContent = 'Learning…'; send({ type: 'teach' }); };
 $('retry').onclick = () => { $('err').hidden = true; send({ type: 'start' }); };
 
 // The check page starts the preview with the check (one click), rather than on the checkbox.

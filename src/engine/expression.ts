@@ -1,4 +1,5 @@
 import type { ExpressionName, ExpressionScores, Tone } from '../types';
+import { classify, vectorOf, type FaceProfile } from './profile';
 
 /** Which tone each SDK expression votes for. */
 export const EXPRESSION_TONE: Record<ExpressionName, Tone> = {
@@ -30,6 +31,8 @@ export interface ToneReading {
 export class ExpressionWindow {
   private buf: { t: number; s: ExpressionScores }[] = [];
   private base: Partial<Record<ExpressionName, number>> = {};
+  /** When set, the user's taught faces set the tone instead of the SDK's labels. */
+  profile: FaceProfile | null = null;
 
   constructor(private retainMs = 30_000) {}
 
@@ -66,6 +69,10 @@ export class ExpressionWindow {
       lifted[name] = v;
       const tone = EXPRESSION_TONE[name];
       byTone.set(tone, Math.max(byTone.get(tone) ?? 0, v)); // max, so three "firm" signals don't add up
+    }
+    if (this.profile) {
+      const r = classify(this.profile, vectorOf(m));
+      return { tone: r.tone, strength: r.strength, lifted, samples: n };
     }
     let tone: Tone = 'neutral';
     let best = 0;

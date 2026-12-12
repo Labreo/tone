@@ -4,6 +4,7 @@ const common = { bundle: true, platform: 'node', format: 'esm', target: 'node22'
 await build({ ...common, entryPoints: ['eval/make-clips.ts'], outfile: 'dist/make-clips.js' });
 await build({ ...common, entryPoints: ['eval/score.ts'], outfile: 'dist/score.js' });
 await build({ ...common, entryPoints: ['eval/check-report.ts'], outfile: 'dist/check-report.js' });
+await build({ ...common, entryPoints: ['eval/teach.ts'], outfile: 'dist/teach.js' });
 await build({
   entryPoints: ['src/server.ts'],
   bundle: true,

@@ -9,11 +9,14 @@ import type { Turn } from './engine/breath';
 import { LivePresage, type PresageStatus } from './signals/presage';
 import { readRecording, Recorder, Replayer } from './signals/replay';
 import { SayRunner } from './speech/say';
+import { deleteProfile, loadProfile, teachFromRecording } from './profile-store';
+import type { FaceProfile } from './engine/profile';
 import { TONES, type FaceStatus, type SignalEvent, type Tone } from './types';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const WEB = join(ROOT, 'web');
 const REC_DIR = join(ROOT, 'recordings');
+const PROFILE_FILE = join(ROOT, 'profiles', 'face.json');
 const CALIBRATE_MS = 5000;
 
 function arg(name: string): string | undefined {
@@ -48,6 +51,11 @@ let rate: { bpm: number; stable: boolean } | null = null;
 let recorder: Recorder | null = null;
 let recorderFile: string | null = null;
 let running = false;
+let lastCheckFile: string | null = null;
+// The taught face profile (profiles/face.json, git-ignored). Used unless the user switches to the SDK's labels.
+let savedProfile: FaceProfile | null = null;
+try { savedProfile = loadProfile(arg('profile') ?? PROFILE_FILE); } catch { savedProfile = null; }
+let useProfile = !!savedProfile;
 
 const engine = new Engine({
   runner: new SayRunner(voice),
@@ -57,6 +65,14 @@ const engine = new Engine({
     else send({ type: 'engine', event: e });
   },
 });
+engine.expressions.profile = useProfile ? savedProfile : null;
+
+function profileInfo() {
+  return savedProfile
+    ? { saved: true, on: useProfile, label: savedProfile.label, createdAt: savedProfile.createdAt, faces: savedProfile.faces.map((f) => ({ face: f.target, tone: f.tone, holds: f.holds })) }
+    : { saved: false, on: false, lastCheck: lastCheckFile ? basename(lastCheckFile) : null };
+}
+const sendProfile = (error?: string) => send({ type: 'profile', profile: profileInfo(), error });
 
 function onSignal(e: SignalEvent) {
   if (!running) return;
@@ -99,6 +115,7 @@ function setRecording(on: boolean, kind: 'session' | 'check' = 'session') {
     const file = join(REC_DIR, `tone-${kind === 'check' ? 'check-' : ''}${new Date().toISOString().replace(/[:.]/g, '-')}.jsonl`);
     recorder = new Recorder(file, { source: replayer ? 'replay' : 'live', kind });
     recorderFile = file;
+    if (kind === 'check') lastCheckFile = file;
     send({ type: 'recording', on: true, file: basename(file) });
   } else if (!on && recorder) {
     recorder.close();
@@ -128,7 +145,7 @@ const server = createServer((req, res) => {
 const wss = new WebSocketServer({ server, path: '/ws' });
 wss.on('connection', (ws) => {
   clients.add(ws);
-  ws.send(JSON.stringify({ type: 'hello', mode: replayer ? 'replay' : 'live', voice, tones: TONES, running }));
+  ws.send(JSON.stringify({ type: 'hello', mode: replayer ? 'replay' : 'live', voice, tones: TONES, running, profile: profileInfo() }));
   ws.on('close', () => clients.delete(ws));
   ws.on('message', async (raw) => {
     let m: { type?: string; text?: string; override?: string | null; on?: boolean; kind?: string; label?: string };
@@ -152,7 +169,33 @@ wss.on('connection', (ws) => {
       case 'mark':
         if (typeof m.label === 'string' && /^[\w:-]{1,40}$/.test(m.label)) recorder?.mark(now(), m.label);
         break;
-      case 'delete': send({ type: 'deleted', count: deleteRecordings() }); break;
+      case 'delete': {
+        const count = deleteRecordings();
+        const profile = deleteProfile(PROFILE_FILE);
+        savedProfile = null; useProfile = false; lastCheckFile = null;
+        engine.expressions.profile = null;
+        send({ type: 'deleted', count, profile });
+        sendProfile();
+        break;
+      }
+      case 'teach': {
+        // Teach Tone the faces from the camera check that just finished.
+        if (recorder) setRecording(false);
+        if (!lastCheckFile || !existsSync(lastCheckFile)) { sendProfile('No finished camera check to learn from.'); break; }
+        try {
+          savedProfile = teachFromRecording(lastCheckFile, PROFILE_FILE);
+          useProfile = true;
+          engine.expressions.profile = savedProfile;
+          sendProfile();
+        } catch (err) { sendProfile((err as Error).message); }
+        break;
+      }
+      case 'use-profile':
+        useProfile = !!m.on && !!savedProfile;
+        engine.expressions.profile = useProfile ? savedProfile : null;
+        sendProfile();
+        break;
+      case 'profile': sendProfile(); break;
       case 'delete-last': {
         // A check stopped before it began: drop its file, it holds no protocol.
         const f = recorder ? recorderFile : null;

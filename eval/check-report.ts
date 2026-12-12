@@ -1,9 +1,15 @@
-// Scores a guided camera check. Usage: npm run check-report -- recordings/tone-check-<time>.jsonl
+// Scores a guided camera check. Usage:
+//   npm run check-report -- recordings/tone-check-<time>.jsonl [--profile profiles/face.json]
+// With --profile, the holds are also read through a face profile taught from an earlier check.
 // Prints Markdown tables for spikes/NOTES.md and the post.
-import { analyzeBreath, analyzeExpressions, readMarks } from '../src/check/analyze';
+import { analyzeBreath, analyzeExpressions, extractHolds, readMarks, scoreWithProfile, type ExpressionRow } from '../src/check/analyze';
+import { crossValidate } from '../src/engine/profile';
+import { loadProfile } from '../src/profile-store';
 import { readRecording } from '../src/signals/replay';
 
 const file = process.argv[2];
+const pi = process.argv.indexOf('--profile');
+const profileFile = pi > 0 ? process.argv[pi + 1] : undefined;
 if (!file) { console.error('usage: npm run check-report -- recordings/tone-check-<time>.jsonl'); process.exit(1); }
 const events = readRecording(file);
 const marks = readMarks(file);
@@ -27,6 +33,28 @@ for (const t of tones) {
   const ok = x.filter((r) => r.got === t);
   console.log(`| ${t} | ${ok.length}/${x.length} | ${ok.length ? pct(ok.reduce((a, r) => a + r.strength, 0) / ok.length) : '–'} |`);
 }
+
+// Same holds, three ways of reading them.
+const cv = crossValidate(extractHolds(events, marks));
+const later = profileFile ? loadProfile(profileFile) : null;
+if (profileFile && !later) { console.error(`No usable profile at ${profileFile}`); process.exit(1); }
+const laterRows: ExpressionRow[] = later ? scoreWithProfile(later, events, marks) : [];
+const byTarget = (rs: { target: string; got: string | null; expected: string }[], t: string) => {
+  const x = rs.filter((r) => r.target === t);
+  return `${x.filter((r) => r.got === r.expected).length}/${x.length}`;
+};
+const all = (rs: { got: string | null; expected: string }[]) => `**${rs.filter((r) => r.got === r.expected).length}/${rs.length}**`;
+console.log(`\n### Reading the same holds with your own faces\n`);
+console.log(`- SDK labels: each SDK expression votes for its tone, relative to the relaxed face from calibration.`);
+console.log(`- Taught, same session: each hold read by faces taught from the other ${cv.rows.length - 1} holds of this check (leave one out).`);
+if (later) console.log(`- Taught earlier: every hold read by the faces in ${profileFile} (${later.label}).`);
+console.log('');
+console.log(`| Face asked for | SDK labels | Taught, same session${later ? ' | Taught earlier' : ''} |`);
+console.log(`|---|---|---${later ? '|---' : ''}|`);
+for (const t of [...new Set(rows.map((r) => r.target))]) {
+  console.log(`| ${t} | ${byTarget(rows, t)} | ${byTarget(cv.rows, t)}${later ? ` | ${byTarget(laterRows, t)}` : ''} |`);
+}
+console.log(`| **All** | ${all(rows)} | ${all(cv.rows)}${later ? ` | ${all(laterRows)}` : ''} |`);
 
 const b = analyzeBreath(events, marks);
 console.log(`\n### Breathing\n`);

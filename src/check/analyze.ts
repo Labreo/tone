@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { ExhaleDetector, estimatePolarity, type Turn } from '../engine/breath';
 import { EXPRESSION_TONE, ExpressionWindow } from '../engine/expression';
+import { classify, vectorOf, type FaceProfile, type Hold } from '../engine/profile';
 import type { ExpressionName, SignalEvent, Tone } from '../types';
 
 /** A protocol marker the check page sent, on the server clock. */
@@ -41,18 +42,43 @@ export function analyzeExpressions(events: SignalEvent[], marks: Mark[]): Expres
   const [cs, ce] = section(marks, 'calibrate-start', 'calibrate-end');
   if (cs !== undefined && ce !== undefined) w.calibrate(cs, ce);
   const rows: ExpressionRow[] = [];
-  for (let i = 0; i < marks.length; i++) {
-    const m = marks[i];
-    if (!m.label.startsWith('hold:')) continue;
-    // A hold counts only if its own hold-end comes before any void or the next hold.
-    const next = marks.slice(i + 1).find((x) => x.label === 'hold-end' || x.label === 'void' || x.label.startsWith('hold:'));
-    if (!next || next.label !== 'hold-end') continue;
-    const end = next;
-    const target = m.label.slice(5) as ExpressionName;
-    const r = w.toneAt(end.t, end.t - m.t - REACTION_MS);
+  for (const { target, from, to } of completedHolds(marks)) {
+    const r = w.toneAt(to, to - from - REACTION_MS);
     rows.push({ target, expected: EXPRESSION_TONE[target], got: r?.tone ?? null, strength: r?.strength ?? 0, samples: r?.samples ?? 0 });
   }
   return rows;
+}
+
+/** Completed holds as [mark, end] pairs: a hold counts only if its own hold-end comes before any void or the next hold. */
+function completedHolds(marks: Mark[]): { target: ExpressionName; from: number; to: number }[] {
+  const out: { target: ExpressionName; from: number; to: number }[] = [];
+  for (let i = 0; i < marks.length; i++) {
+    const m = marks[i];
+    if (!m.label.startsWith('hold:')) continue;
+    const next = marks.slice(i + 1).find((x) => x.label === 'hold-end' || x.label === 'void' || x.label.startsWith('hold:'));
+    if (next?.label === 'hold-end') out.push({ target: m.label.slice(5) as ExpressionName, from: m.t, to: next.t });
+  }
+  return out;
+}
+
+/** The raw score vectors of each completed hold, after reaction time: the material a face profile is taught from. */
+export function extractHolds(events: SignalEvent[], marks: Mark[]): Hold[] {
+  const ex = events.filter((e): e is Extract<SignalEvent, { kind: 'expression' }> => e.kind === 'expression');
+  return completedHolds(marks).map((h) => ({
+    target: h.target,
+    vectors: ex.filter((e) => e.t >= h.from + REACTION_MS && e.t <= h.to).map((e) => vectorOf(e.scores)),
+  }));
+}
+
+/** Each completed hold of this recording read through a profile (taught from another recording). */
+export function scoreWithProfile(p: FaceProfile, events: SignalEvent[], marks: Mark[]): ExpressionRow[] {
+  return extractHolds(events, marks).map((h) => {
+    const n = h.vectors.length;
+    if (!n) return { target: h.target, expected: EXPRESSION_TONE[h.target], got: null, strength: 0, samples: 0 };
+    const mean = h.vectors[0].map((_, i) => h.vectors.reduce((a, v) => a + v[i], 0) / n);
+    const r = classify(p, mean);
+    return { target: h.target, expected: EXPRESSION_TONE[h.target], got: r.tone, strength: r.strength, samples: n };
+  });
 }
 
 /** One-to-one pairing of cues with the nearest unused onset within tolerance, cues in order. */

@@ -18,7 +18,8 @@
     "clips": "node scripts/build.mjs && node dist/make-clips.js",
     "score": "node scripts/build.mjs && node dist/score.js",
     "check": "node scripts/build.mjs && node dist/server.js --open check/",
-    "check-report": "node scripts/build.mjs && node dist/check-report.js"
+    "check-report": "node scripts/build.mjs && node dist/check-report.js",
+    "teach": "node scripts/build.mjs && node dist/teach.js"
   },
   "dependencies": {
     "@smartspectra/node-sdk": "3.5.0",

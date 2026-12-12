@@ -26,7 +26,9 @@ function handle(m) {
       // In replay the readings come from a file, not from the face in the preview: say so on it.
       $('pv-badge').textContent = m.mode === 'replay' ? 'Replay: readings from a recording' : 'Live · Presage SmartSpectra';
       if (m.running) showApp();
+      showProfile(m.profile);
       break;
+    case 'profile': showProfile(m.profile, m.error); break;
     case 'status': {
       const s = m.status;
       $('face-hint').textContent = s.error || s.hint;
@@ -37,7 +39,7 @@ function handle(m) {
     case 'engine': onEngine(m.event); break;
     case 'calibrating': countdown(m.ms); break;
     case 'recording': $('record').checked = m.on; break;
-    case 'deleted': $('calib').textContent = `Deleted ${m.count} saved file${m.count === 1 ? '' : 's'}.`; break;
+    case 'deleted': $('calib').textContent = `Deleted ${m.count} saved file${m.count === 1 ? '' : 's'}${m.profile ? ' and your taught faces' : ''}.`; break;
     case 'stopped': $('face-hint').textContent = 'Camera off'; break;
   }
 }
@@ -149,6 +151,20 @@ $('cancel').onclick = () => send({ type: 'cancel' });
 $('calibrate').onclick = () => send({ type: 'calibrate' });
 $('record').onchange = (e) => send({ type: 'record', on: e.target.checked });
 $('delete').onclick = () => send({ type: 'delete' });
+$('use-profile').onchange = () => send({ type: 'use-profile', on: $('use-profile').checked });
+
+// The taught face profile: the nearest taught face sets the tone, instead of the SDK's own labels.
+function showProfile(p, error) {
+  if (!p) return;
+  const box = $('use-profile');
+  box.disabled = !p.saved;
+  box.checked = !!p.on;
+  const when = p.createdAt ? new Date(p.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '';
+  $('profile-note').innerHTML = error ? '' : p.saved
+    ? `Taught ${when}: ${p.faces.length} faces. ${p.on ? 'Tone matches your face to them.' : 'Using the SDK\'s own labels.'}`
+    : 'Not taught yet: run the <a href="/check/">camera check</a>.';
+  if (error) $('profile-note').textContent = error;
+}
 TonePreview.attach({ toggle: $('pv-toggle'), blur: $('pv-blur'), box: $('pv-box'), video: $('pv-video'), status: $('pv-status') });
 $('stop').onclick = () => { $('pv-toggle').checked = false; $('pv-box').hidden = true; TonePreview.stop($('pv-video')); send({ type: 'stop' }); $('consent').hidden = false; $('app').hidden = true; };
 document.querySelectorAll('.tone').forEach((b) => (b.onclick = () => setOverride(b.dataset.tone)));

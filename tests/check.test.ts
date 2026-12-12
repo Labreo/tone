@@ -2,7 +2,8 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { analyzeBreath, analyzeExpressions, matchOnsets, readMarks, type Mark } from '../src/check/analyze';
+import { analyzeBreath, analyzeExpressions, extractHolds, matchOnsets, readMarks, scoreWithProfile, type Mark } from '../src/check/analyze';
+import { buildProfile } from '../src/engine/profile';
 import type { ExpressionScores, SignalEvent } from '../src/types';
 
 function expressions(from: number, to: number, scores: (t: number) => ExpressionScores): SignalEvent[] {
@@ -88,6 +89,38 @@ describe('analyzeExpressions', () => {
     const gap = events.filter((e) => !(e.t >= 6000 && e.t < 10000));
     const rows = analyzeExpressions(gap, marks);
     expect(rows[0].got).toBeNull();
+  });
+});
+
+describe('extractHolds', () => {
+  const ev = [
+    ...expressions(0, 5000, () => ({ neutral: 30, sad: 60 })),
+    ...expressions(10000, 14000, () => ({ neutral: 90 })),
+    ...expressions(20000, 24000, () => ({ happy: 99 })),
+    ...expressions(30000, 34000, () => ({ neutral: 90 })),
+  ];
+  const marks: Mark[] = [
+    { t: 0, label: 'hold:neutral' }, { t: 4000, label: 'hold-end' },
+    { t: 10000, label: 'hold:surprise' }, { t: 14000, label: 'hold-end' },
+    { t: 20000, label: 'hold:happy' }, { t: 22000, label: 'void' },
+    { t: 30000, label: 'hold:surprise' }, { t: 34000, label: 'hold-end' },
+  ];
+
+  it('keeps each completed hold\'s score vectors after reaction time, and skips voided holds', () => {
+    const h = extractHolds(ev, marks);
+    expect(h.map((x) => x.target)).toEqual(['neutral', 'surprise', 'surprise']);
+    expect(h[1].vectors.length).toBe(45); // samples at 11056 to 13960 ms: after 1 s reaction time, helper steps 66 ms
+    expect(h[1].vectors.every((v) => v[5] === 90)).toBe(true);
+  });
+
+  it('scores a later session with a profile taught earlier', () => {
+    const p = buildProfile(extractHolds(ev, marks), 'earlier');
+    const later = [...expressions(0, 4000, () => ({ neutral: 88, sad: 4 })), ...expressions(10000, 14000, () => ({ neutral: 32, sad: 58 }))];
+    const rows = scoreWithProfile(p, later, [
+      { t: 0, label: 'hold:surprise' }, { t: 4000, label: 'hold-end' },
+      { t: 10000, label: 'hold:neutral' }, { t: 14000, label: 'hold-end' },
+    ]);
+    expect(rows.map((r) => [r.target, r.got])).toEqual([['surprise', 'asking'], ['neutral', 'neutral']]);
   });
 });
 
