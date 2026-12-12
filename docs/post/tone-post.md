@@ -21,8 +21,8 @@ Type "Really?" into a text-to-speech app and it says "Really?" the same way ever
 
 Two things I didn't plan for turned out to matter most, and both came from measuring my own face:
 
-1. **The SDK's labels didn't match my faces.** My raised eyebrows scored "neutral" 79 out of 100, and my relaxed face scored "sad" 55. Using the labels directly, Tone read only **6 of 18** held faces right. So Tone now learns *your* faces in a one-minute step and matches against all 8 expression scores: **12 of 18**, scored on holds it did not learn from.
-2. **The out-breath is the peak of the chest trace, not the longer half.** My first rule picked the wrong turn of the breathing trace and found 1 of 24 paced out-breaths. Measured against the cue, peaks land 0.41 s after it, so Tone now uses peaks: **22 of 24**.
+1. **The SDK's labels didn't match my faces.** My raised eyebrows scored "neutral" 79 out of 100, and my relaxed face scored "sad" 55. Using the labels directly, Tone read only **17 of 36** held faces right over two sessions. So Tone now learns *your* faces from one camera check and matches against all 8 expression scores. Taught in one session and tested in the other, it read **28 of 36**.
+2. **The out-breath is the peak of the chest trace, not the longer half.** My first rule picked the wrong turn of the breathing trace and found 1 of 24 paced out-breaths. Measured against the cue, peaks land about 0.4 s after it, so Tone now uses peaks: **22 of 24**, then **23 of 24** in a second session it was never tuned on.
 
 It runs on a Mac with the built-in camera and the macOS voice. Nothing is uploaded by Tone.
 
@@ -93,13 +93,21 @@ I built a 6-minute camera check: hold each of six faces three times, breathe to 
 
 ![Heatmap of mean SmartSpectra expression scores for six faces held three times each. Smile scores happy 99. Raised brows score neutral 79, not surprise. The relaxed face scores sad 55. Sad scores sad 64. The firm frown splits between angry 48 and sad 38. Worried scores neutral 51.](https://raw.githubusercontent.com/Labreo/tone/main/docs/post/figures/sdk-scores-by-face.png)
 
-A smile is unmistakable. Everything else lands somewhere I didn't expect. My raised eyebrows, the face that should mean "asking", score as **neutral**. My resting face scores as **sad**, which would make Tone sound glum whenever I stop smiling. Calibrating against the resting face helps a little, but not enough: Tone read 6 of 18 holds right.
+A smile is unmistakable. Everything else lands somewhere I didn't expect. My raised eyebrows, the face that should mean "asking", score as **neutral**. My resting face scores as **sad**, which would make Tone sound glum whenever I stop smiling. Calibrating against the resting face helps a little, but not enough: Tone read 6 of 18 holds right in that session.
 
 Each face still has its own pattern across the 8 scores, even when the top label is wrong. So the check now ends with **Teach Tone these faces**: Tone keeps the average 8-score pattern of each face (48 numbers, no image), and live it picks the nearest one. Strength is how far along the line from your relaxed face to that face you are, so a half-smile still sounds like half a smile.
 
-![Bar chart of holds read as the intended tone, out of 3 per face. SDK labels against taught faces: relaxed 0 to 2, smile 3 to 3, raised brows 0 to 3, sad 2 to 2, firm frown 1 to 2, worried 0 to 0. Total 6 of 18 to 12 of 18.](https://raw.githubusercontent.com/Labreo/tone/main/docs/post/figures/taught-vs-sdk.png)
+![Bar chart of holds read as the intended tone over two camera checks, 6 holds per face. SDK labels, then taught in the same session, then taught in the other session: relaxed 1, 2, 4; smile 6, 6, 6; raised brows 1, 4, 3; sad 5, 5, 5; firm frown 4, 5, 6; worried 0, 2, 4. Totals 17, 24 and 28 of 36.](https://raw.githubusercontent.com/Labreo/tone/main/docs/post/figures/taught-vs-sdk.png)
 
-Every hold in that chart was scored by faces learned from the *other* 17 holds, so no hold grades itself. <!-- NEEDS (optional, stronger): "Taught once, then a day later: X of 18", from a second check scored with `npm run check-report -- <new check> --profile profiles/face.json`. If it comes out lower, report it as it is. --> Worried is the one face Tone still can't place: on my face it looks like raised brows, so it comes out as asking.
+I ran the camera check twice, six hours apart, and scored three ways. No hold is ever scored by faces learned from itself:
+
+| Reading the 36 holds with | Right |
+|---|---|
+| The SDK's labels | 17 |
+| Faces taught from the other holds of the same session | 24 |
+| **Faces taught in the other session** | **28** |
+
+The last row is the one that matters, because it's how Tone is used: teach it once, use it later. My SDK-label score moved from 6 of 18 in the morning to 11 of 18 in the evening, so the labels depend on the session; the taught faces held up in both directions (13 of 18 and 15 of 18). Raised brows and worried are still the pair it mixes up most.
 
 ### Breath sets the pace
 
@@ -107,20 +115,20 @@ A paragraph read in one breath sounds like a machine. Tone splits long text at p
 
 ![Thirty seconds of SmartSpectra's upper-chest breathing trace during paced breathing at 12 breaths a minute. Dashed lines mark each "breathe out" cue; orange dots mark the out-breath starts Tone found, each just after its cue at the top of the trace.](https://raw.githubusercontent.com/Labreo/tone/main/docs/post/figures/breath-paced.png)
 
-| Measured in my camera check | Result |
-|---|---|
-| Paced out-breaths found (within 1.5 s of the cue) | 22 of 24, 1 extra |
-| Median delay after the cue | 0.41 s |
-| SDK breathing rate while I paced at 12 a minute | 11.8 a minute |
-| Normal breathing: Tone's out-breaths vs SDK rate | 13.0 vs 12.5 a minute |
+| Measured in my camera checks | Morning (tuned on) | Evening (untouched) |
+|---|---|---|
+| Paced out-breaths found (within 1.5 s of the cue) | 22 of 24, 1 extra | 23 of 24, 1 extra |
+| Median delay after the cue | 0.41 s | 0.38 s |
+| SDK breathing rate while I paced at 12 a minute | 11.8 a minute | 12.3 a minute |
+| Normal breathing: Tone's out-breaths vs SDK rate | 13.0 vs 12.5 a minute | 9.0 vs 11.6 a minute |
 
-Two fixes got it there, both from my own recording. My first rule treated the longer half of each breath as the out-breath. I pause at the bottom of each breath, so that picked the wrong turn and found 1 of 24. And when deep paced breaths gave way to shallow normal ones, the detector's 12 s memory of the deep swings hid the small breaths (7 a minute against the SDK's 12.5). An 8 s window fixed that without changing the paced result. Both are tuned on one person's recording; the next person is the real test.
+Two fixes got it there, both from my own recording. My first rule treated the longer half of each breath as the out-breath. I pause at the bottom of each breath, so that picked the wrong turn and found 1 of 24. And when deep paced breaths gave way to shallow normal ones, the detector's 12 s memory of the deep swings hid the small breaths (7 a minute against the SDK's 12.5). An 8 s window fixed that without changing the paced result. Both were tuned on the morning recording; the evening one shows the paced result holds, while normal breathing is still undercounted some of the time (9 against 11.6). Every number here is one person.
 
 ### What it can't do (yet)
 
 - **It needs Presage's servers for the whole session.** The SDK checks usage while the camera is on and downloads its expression model each session. During my first runs their model server returned 503 and readings stopped mid-check. Tone now restarts the SDK after 15 s of silence, retries for about 3 minutes, and the check pauses and redoes the interrupted step.
 - **Framing matters.** Breathing needs your head and the top of your chest in view. Sitting too close gave 918 "chest not visible" warnings in my first run, so the page now tells you how to sit.
-- **Worried merges into asking** on my face, and every number here is from one person.
+- **Raised brows and worried get mixed up** on my face, and every number here is from one person.
 - **It's for people whose face moves freely.** It isn't suited to anyone whose facial movement is affected.
 - **macOS only**, because the voice is macOS `say`.
 

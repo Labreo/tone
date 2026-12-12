@@ -47,9 +47,9 @@ const all = (rs: { got: string | null; expected: string }[]) => `**${rs.filter((
 console.log(`\n### Reading the same holds with your own faces\n`);
 console.log(`- SDK labels: each SDK expression votes for its tone, relative to the relaxed face from calibration.`);
 console.log(`- Taught, same session: each hold read by faces taught from the other ${cv.rows.length - 1} holds of this check (leave one out).`);
-if (later) console.log(`- Taught earlier: every hold read by the faces in ${profileFile} (${later.label}).`);
+if (later) console.log(`- Other session: every hold read by the faces in ${profileFile} (${later.label}).`);
 console.log('');
-console.log(`| Face asked for | SDK labels | Taught, same session${later ? ' | Taught earlier' : ''} |`);
+console.log(`| Face asked for | SDK labels | Taught, same session${later ? ' | Taught in another session' : ''} |`);
 console.log(`|---|---|---${later ? '|---' : ''}|`);
 for (const t of [...new Set(rows.map((r) => r.target))]) {
   console.log(`| ${t} | ${byTarget(rows, t)} | ${byTarget(cv.rows, t)}${later ? ` | ${byTarget(laterRows, t)}` : ''} |`);

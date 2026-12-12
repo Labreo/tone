@@ -10,7 +10,7 @@ from matplotlib.colors import LinearSegmentedColormap
 out = Path(sys.argv[1])
 d = json.loads((out / "data.json").read_text())
 TEXT, TEXT2, GRID, SURF = "#191919", "#666666", "#e6e6e6", "#ffffff"
-BLUE, ORANGE = "#257de0", "#f47230"
+BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
 RAMP = ["#ffffff", "#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
 FACE = {"happy": "Smile", "sad": "Sad", "surprise": "Raised brows", "angry": "Firm frown", "fear": "Worried", "neutral": "Relaxed"}
 plt.rcParams.update({"font.family": "Helvetica", "font.size": 11, "text.color": TEXT, "axes.labelcolor": TEXT2,
@@ -36,23 +36,31 @@ ax.set_title("Raised brows score as “neutral”; my relaxed face scores as “
 fig.text(0.01, 0.01, src + " Scores of 25 or more are labelled.", fontsize=9, color=TEXT2)
 fig.tight_layout(rect=(0, 0.04, 1, 1)); fig.savefig(out / "sdk-scores-by-face.png"); plt.close(fig)
 
-# 2. Holds read right: SDK labels vs faces taught to Tone.
+# 2. Holds read right: SDK labels vs taught faces, same session and other session.
 acc = {a["face"]: a for a in d["accuracy"]}
-fig, ax = plt.subplots(figsize=(9, 4.2), dpi=200)
-w = 0.38
-for k, (key, col, name) in enumerate([("sdk", BLUE, "SDK labels"), ("taught", ORANGE, "Taught faces (same session, leave one out)")]):
-    xs = [i + (k - 0.5) * (w + 0.02) for i in range(6)]
+n = acc[order[0]]["holds"]
+two = bool(d.get("second"))
+series = [("sdk", BLUE, "SDK labels"), ("taught", ORANGE, "Taught, same session (leave one out)")]
+if two: series.append(("other", AQUA, "Taught in the other session"))
+fig, ax = plt.subplots(figsize=(9, 4.4), dpi=200)
+w = 0.8 / len(series)
+for k, (key, col, name) in enumerate(series):
+    xs = [i + (k - (len(series) - 1) / 2) * w for i in range(6)]
     vals = [acc[f][key] for f in order]
-    ax.bar(xs, [max(v, 0.04) for v in vals], width=w, color=col, label=name, zorder=2)
-    for x, v in zip(xs, vals): ax.text(x, v + 0.06, f"{v}/3", ha="center", va="bottom", fontsize=10, color=TEXT)
-ax.set_xticks(range(6), [FACE[f] for f in order]); ax.set_ylim(0, 3.5); ax.set_yticks([0, 1, 2, 3])
-ax.set_ylabel("Holds read as the intended tone")
+    ax.bar(xs, [max(v, n * 0.012) for v in vals], width=w - 0.03, color=col, label=name, zorder=2)
+    for x, v in zip(xs, vals): ax.text(x, v + n * 0.02, f"{v}", ha="center", va="bottom", fontsize=9, color=TEXT)
+ax.set_xticks(range(6), [FACE[f] for f in order]); ax.set_ylim(0, n * 1.22); ax.set_yticks(range(0, n + 1, max(1, n // 3)))
+ax.set_ylabel(f"Holds read as the intended tone (of {n})")
 ax.grid(axis="y", color=GRID, zorder=0); ax.tick_params(length=0)
-for s in ["top", "right", "left"]: ax.spines[s].set_visible(False)
+for s_ in ["top", "right", "left"]: ax.spines[s_].set_visible(False)
 tot = lambda key: sum(a[key] for a in d["accuracy"])
-ax.set_title(f"Teaching Tone my faces: {tot('sdk')} of 18 holds right before, {tot('taught')} of 18 after", loc="left", fontsize=13, pad=12)
-ax.legend(frameon=False, loc="upper right", ncol=2, fontsize=10)
-fig.text(0.01, 0.01, src + " Worried and raised brows look alike to the camera for me.", fontsize=9, color=TEXT2)
+total = sum(a["holds"] for a in d["accuracy"])
+title = (f"Faces taught in one session, read in the other: {tot('other')} of {total} right; SDK labels: {tot('sdk')} of {total}"
+         if two else f"Teaching Tone my faces: {tot('sdk')} of {total} holds right before, {tot('taught')} of {total} after")
+ax.set_title(title, loc="left", fontsize=12.5, pad=12)
+ax.legend(frameon=False, loc="upper left", ncol=len(series), fontsize=9.5, bbox_to_anchor=(0, 1.0))
+note = ("One person, two camera checks 6 hours apart on 12 Dec 2026, 3 holds per face in each." if two else src)
+fig.text(0.01, 0.01, note + " Raised brows and worried are the faces it mixes up most.", fontsize=9, color=TEXT2)
 fig.tight_layout(rect=(0, 0.04, 1, 1)); fig.savefig(out / "taught-vs-sdk.png"); plt.close(fig)
 
 # 3. Paced breathing: cue, chest trace, detected out-breath start.

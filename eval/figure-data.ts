@@ -1,8 +1,10 @@
-// Exports the numbers behind the post's figures from a check recording (numbers only, no video).
-// Usage: npm run figure-data -- recordings/tone-check-<time>.jsonl > docs/post/figures/data.json
+// Exports the numbers behind the post's figures from check recordings (numbers only, no video).
+// Usage: npm run figure-data -- <check A>.jsonl [<check B>.jsonl] > docs/post/figures/data.json
+// With two checks, accuracy also scores each check with faces taught from the other one.
 import { analyzeExpressions, extractHolds, readMarks } from '../src/check/analyze';
 import { ExhaleDetector } from '../src/engine/breath';
-import { crossValidate, SCORE_ORDER } from '../src/engine/profile';
+import { buildProfile, crossValidate, SCORE_ORDER } from '../src/engine/profile';
+import { scoreWithProfile } from '../src/check/analyze';
 import { readRecording } from '../src/signals/replay';
 
 const file = process.argv[2];
@@ -19,7 +21,21 @@ const heat = faces.map((f) => {
 const right = (rs: { target: string; got: string | null; expected: string }[], f: string) => rs.filter((r) => r.target === f && r.got === r.expected).length;
 const sdk = analyzeExpressions(events, marks);
 const cv = crossValidate(holds).rows;
-const accuracy = faces.map((f) => ({ face: f, holds: holds.filter((h) => h.target === f).length, sdk: right(sdk, f), taught: right(cv, f) }));
+let accuracy = faces.map((f) => ({ face: f, holds: holds.filter((h) => h.target === f).length, sdk: right(sdk, f), taught: right(cv, f), other: 0 }));
+const second = process.argv[3];
+if (second) {
+  const ev2 = readRecording(second), mk2 = readMarks(second), h2 = extractHolds(ev2, mk2);
+  const sdk2 = analyzeExpressions(ev2, mk2), cv2 = crossValidate(h2).rows;
+  const ab = scoreWithProfile(buildProfile(holds, 'A'), ev2, mk2); // taught on A, tested on B
+  const ba = scoreWithProfile(buildProfile(h2, 'B'), events, marks); // taught on B, tested on A
+  accuracy = faces.map((f) => ({
+    face: f,
+    holds: holds.filter((h) => h.target === f).length + h2.filter((h) => h.target === f).length,
+    sdk: right(sdk, f) + right(sdk2, f),
+    taught: right(cv, f) + right(cv2, f),
+    other: right(ab, f) + right(ba, f),
+  }));
+}
 
 // A 30 s excerpt of paced breathing: trace, cues and detected out-breath starts.
 let ps = 0, pe = 0;
@@ -34,4 +50,4 @@ for (const e of events) if (e.kind === 'breath' && e.t <= to) {
   if (e.t >= from) trace.push([e.t, e.value]);
 }
 const cues = marks.filter((m) => m.label === 'exhale' && m.t >= from && m.t <= to).map((m) => m.t);
-console.log(JSON.stringify({ source: file.split('/').pop(), scoreOrder: SCORE_ORDER, faces, heat, accuracy, breath: { from, to, trace, cues, peaks: peaks.filter((t) => t <= to) } }));
+console.log(JSON.stringify({ source: file.split('/').pop(), second: second?.split('/').pop() ?? null, scoreOrder: SCORE_ORDER, faces, heat, accuracy, breath: { from, to, trace, cues, peaks: peaks.filter((t) => t <= to) } }));

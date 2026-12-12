@@ -89,3 +89,19 @@ Raw SDK scores explain it: smiles score happy 99; raised brows score neutral 70 
 ### Face profile ("teach Tone your faces")
 
 Built from the finding above: the profile keeps the mean 8-score vector per taught face; live, the nearest taught face sets the tone and strength is the position along the line from the relaxed face to it. Same-session leave-one-out on this check: **12 of 18** (SDK labels: 6 of 18). The check page now ends with "Teach Tone these faces"; the main page has a switch between taught faces and the SDK's labels. `npm run check-report -- <new check> --profile profiles/face.json` scores a later session against a profile taught earlier, the honest number for the post.
+
+## Fourth live run: second camera check, 6 hours later (2026-12-12 17:19, Kanak)
+
+`recordings/tone-check-2026-12-12T11-49-21-707Z.jsonl`. Face readable 97%. Profiles kept: `profiles/face-taught-2026-12-12.json` (morning), `profiles/face-taught-2026-12-12-pm.json` (evening; Kanak pressed Teach, so `face.json` is now the evening one).
+
+| | Morning check | Evening check | Both (36 holds) |
+|---|---|---|---|
+| SDK labels | 6/18 | 11/18 | 17 |
+| Taught, same session, leave one out | 12/18 | 12/18 | 24 |
+| Taught in the other session | 15/18 (taught pm) | 13/18 (taught am) | **28** |
+
+- SDK-label accuracy moves a lot between sessions (6 to 11); taught faces hold in both directions.
+- Cross-session beats same-session leave-one-out, probably because the other session's profile uses all 18 holds.
+- Raised brows (3/6 cross) and worried (4/6) are still the weakest.
+
+Breathing, untuned session: paced 23 of 24, 1 extra, median 0.38 s, SDK 12.3/min at a 12/min pace. Free breathing: Tone 9.0/min vs SDK 11.6. Not re-tuned (one more recording would be tuning to it).
