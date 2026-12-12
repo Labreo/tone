@@ -99,7 +99,7 @@ npm run typecheck
 - **Storage:** none by default. Typed text is never stored. If you tick "Save signal values", numbers only (expression scores, the breathing trace, face status) go to `recordings/` in this folder.
 - **Sharing:** none. Tone uploads nothing, and its page listens on 127.0.0.1 only.
 - **Retention and deletion:** saved files stay until you press "Delete my saved files" or delete them yourself.
-- **SDK telemetry:** off (`enableTelemetry: false`). The SDK still contacts Presage to check the API key, to check usage during the session, and to download its expression model each session (it is not stored on disk). Its own documentation says these requests carry no video frames or measured values; Tone does not send any either.
+- **SDK telemetry:** off (`enableTelemetry: false`). The SDK still contacts Presage to check the API key, to check usage during the session, and to download its expression model each session (it is not stored on disk). Tone itself sends nothing to Presage or anywhere else.
 - **AI services:** none. Speech is made on your Mac by macOS.
 
 ## Licence
