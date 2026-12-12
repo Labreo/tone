@@ -9,6 +9,17 @@ import type { SignalEvent } from '../src/types';
 
 class FakeChild extends EventEmitter { killed = false; kill() { this.killed = true; this.emit('exit', null); return true; } }
 
+describe('Recorder marks', () => {
+  it('writes protocol marks as their own lines', () => {
+    const p = join(mkdtempSync(join(tmpdir(), 'tone-')), 'r.jsonl');
+    const r = new Recorder(p);
+    r.mark(1234, 'hold:happy');
+    r.close();
+    const lines = readFileSync(p, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    expect(lines[1]).toEqual({ kind: 'mark', t: 1234, label: 'hold:happy' });
+  });
+});
+
 describe('SayRunner', () => {
   it('runs say with the voice and the text as separate arguments, no shell', async () => {
     const calls: { cmd: string; args: string[]; opts: object }[] = [];

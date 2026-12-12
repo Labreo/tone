@@ -16,7 +16,9 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "clips": "node scripts/build.mjs && node dist/make-clips.js",
-    "score": "node scripts/build.mjs && node dist/score.js"
+    "score": "node scripts/build.mjs && node dist/score.js",
+    "check": "node scripts/build.mjs && node dist/server.js --open check/",
+    "check-report": "node scripts/build.mjs && node dist/check-report.js"
   },
   "dependencies": {
     "@smartspectra/node-sdk": "3.5.0",

@@ -12,6 +12,9 @@ export class Recorder {
 
   write(e: SignalEvent) { writeSync(this.fd, JSON.stringify(e) + '\n'); }
 
+  /** A protocol marker (guided check), on the same clock as the signals. */
+  mark(t: number, label: string) { writeSync(this.fd, JSON.stringify({ kind: 'mark', t, label }) + '\n'); }
+
   close() { closeSync(this.fd); }
 }
 

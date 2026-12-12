@@ -1,0 +1,114 @@
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { analyzeBreath, analyzeExpressions, matchOnsets, readMarks, type Mark } from '../src/check/analyze';
+import type { ExpressionScores, SignalEvent } from '../src/types';
+
+function expressions(from: number, to: number, scores: (t: number) => ExpressionScores): SignalEvent[] {
+  const out: SignalEvent[] = [];
+  for (let t = from; t < to; t += 66) out.push({ kind: 'expression', t, scores: scores(t) });
+  return out;
+}
+
+describe('readMarks', () => {
+  it('reads only mark lines, in time order', () => {
+    const p = join(mkdtempSync(join(tmpdir(), 'tone-')), 'r.jsonl');
+    writeFileSync(p, [
+      '{"type":"header","app":"tone"}',
+      '{"kind":"mark","t":200,"label":"hold-end"}',
+      '{"kind":"breath","t":150,"value":1}',
+      '{"kind":"mark","t":100,"label":"hold:happy"}',
+    ].join('\n'));
+    expect(readMarks(p)).toEqual([{ t: 100, label: 'hold:happy' }, { t: 200, label: 'hold-end' }]);
+  });
+});
+
+describe('analyzeExpressions', () => {
+  // Resting face scores 20 sad; holds lift one expression.
+  const marks: Mark[] = [
+    { t: 0, label: 'calibrate-start' }, { t: 5000, label: 'calibrate-end' },
+    { t: 6000, label: 'hold:happy' }, { t: 10000, label: 'hold-end' },
+    { t: 12000, label: 'hold:surprise' }, { t: 16000, label: 'hold-end' },
+    { t: 18000, label: 'hold:neutral' }, { t: 22000, label: 'hold-end' },
+  ];
+  const events = expressions(0, 23000, (t) => {
+    if (t >= 6000 && t < 10000) return { happy: 90, sad: 20 };
+    if (t >= 12000 && t < 16000) return { surprise: 70, sad: 20 };
+    return { neutral: 80, sad: 20 };
+  });
+
+  it('gives one row per hold with the expected and detected tone', () => {
+    const rows = analyzeExpressions(events, marks);
+    expect(rows.map((r) => [r.target, r.expected, r.got])).toEqual([
+      ['happy', 'happy', 'happy'],
+      ['surprise', 'asking', 'asking'],
+      ['neutral', 'neutral', 'neutral'],
+    ]);
+    expect(rows[0].strength).toBe(1);
+  });
+
+  it('subtracts the calibrated resting face', () => {
+    // sad sits at 20 throughout; without calibration a 20-point sad would read as sad 0.33
+    const rows = analyzeExpressions(events, marks);
+    expect(rows[2].got).toBe('neutral');
+  });
+
+  it('skips the first second of each hold as reaction time', () => {
+    const late = expressions(0, 11000, (t) => (t >= 6000 && t < 7000 ? { sad: 90 } : t >= 7000 && t < 10000 ? { happy: 90 } : { neutral: 80 }));
+    const rows = analyzeExpressions(late, marks.slice(0, 4));
+    expect(rows[0].got).toBe('happy');
+  });
+
+  it('reports no reading when the face was lost during a hold', () => {
+    const gap = events.filter((e) => !(e.t >= 6000 && e.t < 10000));
+    const rows = analyzeExpressions(gap, marks);
+    expect(rows[0].got).toBeNull();
+  });
+});
+
+describe('matchOnsets', () => {
+  it('pairs each cue with the nearest unused onset within the tolerance', () => {
+    const m = matchOnsets([1000, 6000, 11000], [1400, 6100, 6300, 20000], 1500);
+    expect(m.hits).toEqual([{ cue: 1000, onset: 1400 }, { cue: 6000, onset: 6100 }]);
+    expect(m.missed).toEqual([11000]);
+    expect(m.extra).toEqual([6300, 20000]);
+  });
+});
+
+describe('analyzeBreath', () => {
+  // Paced breathing at 12/min: inhale 2 s (trace rises), exhale 3 s (trace falls). Cues at exhale starts.
+  function paced(from: number, cycles: number) {
+    const ev: SignalEvent[] = [];
+    const cues: Mark[] = [];
+    for (let t = from; t < from + cycles * 5000; t += 33) {
+      const ph = ((t - from) % 5000) / 5000;
+      ev.push({ kind: 'breath', t, value: ph < 0.4 ? -1 + 2 * (ph / 0.4) : 1 - 2 * ((ph - 0.4) / 0.6) });
+    }
+    for (let c = 0; c < cycles; c++) cues.push({ t: from + c * 5000 + 2000, label: 'exhale' });
+    return { ev, cues };
+  }
+
+  it('finds most paced exhale starts, with small latency, and the right polarity', () => {
+    const { ev, cues } = paced(0, 24);
+    const r = analyzeBreath(ev, [{ t: 0, label: 'paced-start' }, ...cues, { t: 120000, label: 'paced-end' }]);
+    expect(r.polarity).toBe('peak');
+    expect(r.cues).toBe(24);
+    expect(r.hits).toBeGreaterThanOrEqual(21); // detector warm-up costs the first cue or so
+    expect(Math.abs(r.medianLatencyMs!)).toBeLessThan(800);
+    expect(r.extra).toBe(0);
+  });
+
+  it('keeps the detector warm across sections, so a section start loses no breaths', () => {
+    const { ev } = paced(0, 24); // breathing runs before the free section starts
+    const r = analyzeBreath(ev, [{ t: 60000, label: 'free-start' }, { t: 120000, label: 'free-end' }]);
+    expect(r.freeOnsetsPerMin).toBe(12);
+  });
+
+  it('counts free-breathing onsets per minute', () => {
+    const { ev } = paced(0, 12); // 60 s at 12/min
+    const r = analyzeBreath(ev, [{ t: 0, label: 'free-start' }, { t: 60000, label: 'free-end' }]);
+    expect(r.freeOnsetsPerMin).toBeGreaterThanOrEqual(10);
+    expect(r.freeOnsetsPerMin).toBeLessThanOrEqual(13);
+  });
+});

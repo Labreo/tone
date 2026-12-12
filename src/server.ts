@@ -1,4 +1,5 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync } from 'node:fs';
+import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -91,11 +92,11 @@ async function stop() {
   recorder = null;
 }
 
-function setRecording(on: boolean) {
+function setRecording(on: boolean, kind: 'session' | 'check' = 'session') {
   if (on && !recorder) {
     mkdirSync(REC_DIR, { recursive: true });
-    const file = join(REC_DIR, `tone-${new Date().toISOString().replace(/[:.]/g, '-')}.jsonl`);
-    recorder = new Recorder(file, { source: replayer ? 'replay' : 'live' });
+    const file = join(REC_DIR, `tone-${kind === 'check' ? 'check-' : ''}${new Date().toISOString().replace(/[:.]/g, '-')}.jsonl`);
+    recorder = new Recorder(file, { source: replayer ? 'replay' : 'live', kind });
     send({ type: 'recording', on: true, file: basename(file) });
   } else if (!on && recorder) {
     recorder.close();
@@ -128,7 +129,7 @@ wss.on('connection', (ws) => {
   ws.send(JSON.stringify({ type: 'hello', mode: replayer ? 'replay' : 'live', voice, tones: TONES, running }));
   ws.on('close', () => clients.delete(ws));
   ws.on('message', async (raw) => {
-    let m: { type?: string; text?: string; override?: string | null; on?: boolean };
+    let m: { type?: string; text?: string; override?: string | null; on?: boolean; kind?: string; label?: string };
     try { m = JSON.parse(String(raw)); } catch { return; }
     switch (m.type) {
       case 'start': await start(); break;
@@ -145,7 +146,10 @@ wss.on('connection', (ws) => {
         break;
       }
       case 'cancel': engine.cancel(); break;
-      case 'record': setRecording(!!m.on); break;
+      case 'record': setRecording(!!m.on, m.kind === 'check' ? 'check' : 'session'); break;
+      case 'mark':
+        if (typeof m.label === 'string' && /^[\w:-]{1,40}$/.test(m.label)) recorder?.mark(now(), m.label);
+        break;
       case 'delete': send({ type: 'deleted', count: deleteRecordings() }); break;
     }
   });
@@ -166,7 +170,11 @@ setInterval(() => {
 }, 100);
 
 // Local only: the page and the camera never face the network.
-server.listen(port, '127.0.0.1', () => console.log(`Tone on http://127.0.0.1:${port} (${replayer ? 'replay' : 'live'}, voice ${voice})`));
+server.listen(port, '127.0.0.1', () => {
+  const url = `http://127.0.0.1:${port}/${arg('open') ?? ''}`;
+  console.log(`Tone on ${url} (${replayer ? 'replay' : 'live'}, voice ${voice})`);
+  if (arg('open') !== undefined) spawn('open', [url], { stdio: 'ignore' });
+});
 
 const shutdown = async () => { await stop(); process.exit(0); };
 process.on('SIGINT', shutdown);
