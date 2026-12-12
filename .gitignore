@@ -1,11 +1,11 @@
 node_modules/
 dist/
-recordings/
+/recordings/
 eval/clips/
 eval/results/
 spikes/out/
 web/listen/clips/
-profiles/
+/profiles/
 
 # App pages are source code; the hackathons repo ignores *.html for notes only.
 !web/**/*.html

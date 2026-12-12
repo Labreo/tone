@@ -70,6 +70,8 @@ npm test                                      # 94 tests
 
 No camera? `npm run replay` plays a recorded signal file through the same engine.
 
+**Every number in this post can be re-run.** Both of my camera checks (numbers only: expression scores and the breathing trace, no video) and both listening-test answer files are in the repo, and `npm run reproduce` prints every table below from them, no camera or API key needed.
+
 Stack: TypeScript on Node 22, `@smartspectra/node-sdk` 3.5.0 for the camera and signals, a local WebSocket to the page, and macOS `say` with inline pitch and rate commands for speech.
 
 ## How It Responds to Human Signals

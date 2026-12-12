@@ -20,7 +20,8 @@
     "check": "node scripts/build.mjs && node dist/server.js --open check/",
     "check-report": "node scripts/build.mjs && node dist/check-report.js",
     "teach": "node scripts/build.mjs && node dist/teach.js",
-    "figure-data": "node scripts/build.mjs && node dist/figure-data.js"
+    "figure-data": "node scripts/build.mjs && node dist/figure-data.js",
+    "reproduce": "bash scripts/reproduce.sh"
   },
   "dependencies": {
     "@smartspectra/node-sdk": "3.5.0",

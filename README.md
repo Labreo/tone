@@ -90,6 +90,14 @@ Open <http://127.0.0.1:8780/listen/>. Each listener hears 24 clips in random ord
 npm run score -- path/to/*.json
 ```
 
+## Reproduce the numbers
+
+Both of the author's camera checks (numbers only, see [`data/README.md`](data/README.md)) and both listening-test answer files are in this repo. One command re-runs every result in the write-up, with no camera or API key:
+
+```bash
+npm run reproduce
+```
+
 ## Tests
 
 ```bash
