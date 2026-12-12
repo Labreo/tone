@@ -1,5 +1,5 @@
 // Renders the listening-test clips with macOS `say` into web/listen/clips/ (git-ignored).
-// Two tone-neutral sentences x six intended tones, each as plain `say` and as Tone.
+// Three tone-neutral sentences x four voices, each as plain `say` and as Tone (24 trials).
 // The plain clip of a sentence is the same audio for every intended tone: that is what
 // typed speech sounds like today, so listeners can only guess. Usage: npm run clips
 import { execFileSync } from 'node:child_process';
@@ -10,7 +10,7 @@ import { prosodyFor, toSayText } from '../src/engine/prosody';
 import { TONES } from '../src/types';
 
 const VOICE = process.env.TONE_VOICE ?? 'Samantha';
-const SENTENCES = ['Really?', 'I will see you on Monday.'];
+const SENTENCES = ['Really?', 'I will see you on Monday.', 'The results came in today.'];
 const OUT = join(process.cwd(), 'web/listen/clips');
 mkdirSync(OUT, { recursive: true });
 

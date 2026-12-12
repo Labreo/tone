@@ -1,7 +1,7 @@
 :root {
   --bg: #f6f4ef; --card: #fffdf8; --ink: #1f1d1a; --muted: #6b665d; --line: #e4dfd3;
   --accent: #2f5d50; --accent-ink: #fff; --warn: #8a5a00; --warn-bg: #fff3d6;
-  --happy: #c7791b; --asking: #2b6cb0; --sad: #5a6b8c; --firm: #a23b2a; --worried: #7a5aa6; --neutral: #6b665d;
+  --happy: #c7791b; --asking: #2b6cb0; --low: #5a6b8c; --neutral: #6b665d;
   font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) {

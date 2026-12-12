@@ -22,7 +22,7 @@ describe('buildProfile and classify', () => {
   it('tells apart faces the fixed labels confuse: raised brows are not neutral, the relaxed face is not sad', () => {
     expect(classify(p, vectorOf(BROWS)).tone).toBe('asking');
     expect(classify(p, vectorOf(RELAXED)).tone).toBe('neutral');
-    expect(classify(p, vectorOf(SAD)).tone).toBe('sad');
+    expect(classify(p, vectorOf(SAD)).tone).toBe('low');
   });
 
   it('gives full strength at the taught face and less part of the way to it', () => {
@@ -35,6 +35,12 @@ describe('buildProfile and classify', () => {
 
   it('reads the resting face as neutral with no strength', () => {
     expect(classify(p, vectorOf(RELAXED))).toMatchObject({ tone: 'neutral', strength: 0 });
+  });
+
+  it('reads profiles saved before the four voices: a stored "firm" face speaks low', () => {
+    const old = JSON.parse(JSON.stringify(p));
+    for (const f of old.faces) if (f.target === 'sad') f.tone = 'firm';
+    expect(classify(old, vectorOf(SAD)).tone).toBe('low');
   });
 
   it('needs a neutral face', () => {

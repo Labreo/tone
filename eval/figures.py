@@ -50,7 +50,7 @@ for k, (key, col, name) in enumerate(series):
     ax.bar(xs, [max(v, n * 0.012) for v in vals], width=w - 0.03, color=col, label=name, zorder=2)
     for x, v in zip(xs, vals): ax.text(x, v + n * 0.02, f"{v}", ha="center", va="bottom", fontsize=9, color=TEXT)
 ax.set_xticks(range(6), [FACE[f] for f in order]); ax.set_ylim(0, n * 1.22); ax.set_yticks(range(0, n + 1, max(1, n // 3)))
-ax.set_ylabel(f"Holds read as the intended tone (of {n})")
+ax.set_ylabel(f"Holds given the intended voice (of {n})")
 ax.grid(axis="y", color=GRID, zorder=0); ax.tick_params(length=0)
 for s_ in ["top", "right", "left"]: ax.spines[s_].set_visible(False)
 tot = lambda key: sum(a[key] for a in d["accuracy"])
@@ -59,8 +59,8 @@ title = (f"Faces taught in one session, read in the other: {tot('other')} of {to
          if two else f"Teaching Tone my faces: {tot('sdk')} of {total} holds right before, {tot('taught')} of {total} after")
 ax.set_title(title, loc="left", fontsize=12.5, pad=12)
 ax.legend(frameon=False, loc="upper left", ncol=len(series), fontsize=9.5, bbox_to_anchor=(0, 1.0))
-note = ("One person, two camera checks 6 hours apart on 12 Dec 2026, 3 holds per face in each." if two else src)
-fig.text(0.01, 0.01, note + " Raised brows and worried are the faces it mixes up most.", fontsize=9, color=TEXT2)
+note = ("One person, two checks 6 h apart, 3 holds per face each." if two else src)
+fig.text(0.01, 0.01, note + " Sad and frown share a voice, as do brows and worried.", fontsize=9, color=TEXT2)
 fig.tight_layout(rect=(0, 0.04, 1, 1)); fig.savefig(out / "taught-vs-sdk.png"); plt.close(fig)
 
 # 3. Paced breathing: cue, chest trace, detected out-breath start.

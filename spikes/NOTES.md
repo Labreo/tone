@@ -116,3 +116,29 @@ Breathing, untuned session: paced 23 of 24, 1 extra, median 0.38 s, SDK 12.3/min
 - Sad heard as firm or worried; firm heard as asking or sad; worried heard as sad or asking.
 - Reading: the `say` voice moves, but six tones built from pitch base, a word-by-word contour, rate and volume are not far enough apart to name. Measured pitch differences (asking +81 Hz, firm -77 Hz) did not translate into nameable tones for this listener.
 - One listener, who knew the design. Not re-tuned yet.
+
+## Four voices (2026-12-12, after the first listening test)
+
+Six tones cut to four: neutral, happy, asking, low. Face to voice: smile → happy; raised brows, worried → asking; sad, frown (angry, contempt, disgust) → low. Old saved profiles still work (the face, not the stored tone, decides).
+
+Prosody is now body pitch + last-word pitch (no contour shapes): `say` speaks "!" exactly like "." (identical audio), and the old happy rose like a question. Rendered and measured (`eval/measure_clips.py`):
+
+| Clip | Median pitch | Last third − first third | Duration | RMS |
+|---|---|---|---|---|
+| s0 "Really?" neutral / happy / asking / low | 220 / 244 / 329 / 93 Hz | +73 / −139 / +86 / −8 Hz | 0.42 / 0.36 / 0.42 / 0.47 s | 3139 / 5476 / 4134 / 1843 |
+| s1 "I will see you on Monday." | 193 / 356 / 185 / 97 Hz | −43 / −139 / +155 / −15 Hz | 1.33 / 1.12 / 1.33 / 1.47 s | 3742 / 6495 / 4971 / 2148 |
+| s2 "The results came in today." | 190 / 339 / 193 / 96 Hz | −43 / −127 / +156 / −14 Hz | 1.45 / 1.23 / 1.45 / 1.60 s | 3168 / 5487 / 4228 / 1816 |
+
+Weak spot: neutral "Really?" keeps the typed "?" and rises too (+73 Hz); asking is higher (329 vs 220 Hz) but the same shape.
+
+Face scores with four voices (same recordings, same profiles):
+
+| | Morning | Evening | Both (36) |
+|---|---|---|---|
+| SDK labels | 10/18 | 15/18 | 25 |
+| Taught, same session (leave one out) | 15/18 | 14/18 | 29 |
+| Taught in the other session | 17/18 | 14/18 | **31** |
+
+Evening: SDK labels beat taught faces by one hold. Taught faces still fix relaxed (1 → 4 of 6) and raised brows (2 → 4 of 6).
+
+Listening test round 2 clips: 3 sentences x 4 voices x (plain, Tone) = 24 trials. Round 1 manifest kept in `eval/listening/round1-clips/manifest.json`.

@@ -14,8 +14,8 @@ describe('ExpressionWindow', () => {
     expect(r.strength).toBeGreaterThan(0.9);
   });
 
-  it('folds contempt and disgust into firm, surprise into asking, fear into worried', () => {
-    for (const [expr, tone] of [['contempt', 'firm'], ['disgust', 'firm'], ['angry', 'firm'], ['surprise', 'asking'], ['fear', 'worried'], ['sad', 'sad']]) {
+  it('folds sad, angry, contempt and disgust into low, and surprise and fear into asking', () => {
+    for (const [expr, tone] of [['contempt', 'low'], ['disgust', 'low'], ['angry', 'low'], ['sad', 'low'], ['surprise', 'asking'], ['fear', 'asking']]) {
       const w = new ExpressionWindow();
       feed(w, 0, 2000, { [expr]: 70 });
       expect(w.toneAt(2000)!.tone).toBe(tone);

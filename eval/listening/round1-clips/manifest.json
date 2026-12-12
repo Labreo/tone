@@ -1,0 +1,157 @@
+{
+  "voice": "Samantha",
+  "tones": [
+    "neutral",
+    "happy",
+    "asking",
+    "sad",
+    "firm",
+    "worried"
+  ],
+  "clips": [
+    {
+      "file": "s0-plain.wav",
+      "sentence": "Really?",
+      "intended": "neutral",
+      "condition": "plain"
+    },
+    {
+      "file": "s0-neutral.wav",
+      "sentence": "Really?",
+      "intended": "neutral",
+      "condition": "tone"
+    },
+    {
+      "file": "s0-plain.wav",
+      "sentence": "Really?",
+      "intended": "happy",
+      "condition": "plain"
+    },
+    {
+      "file": "s0-happy.wav",
+      "sentence": "Really?",
+      "intended": "happy",
+      "condition": "tone"
+    },
+    {
+      "file": "s0-plain.wav",
+      "sentence": "Really?",
+      "intended": "asking",
+      "condition": "plain"
+    },
+    {
+      "file": "s0-asking.wav",
+      "sentence": "Really?",
+      "intended": "asking",
+      "condition": "tone"
+    },
+    {
+      "file": "s0-plain.wav",
+      "sentence": "Really?",
+      "intended": "sad",
+      "condition": "plain"
+    },
+    {
+      "file": "s0-sad.wav",
+      "sentence": "Really?",
+      "intended": "sad",
+      "condition": "tone"
+    },
+    {
+      "file": "s0-plain.wav",
+      "sentence": "Really?",
+      "intended": "firm",
+      "condition": "plain"
+    },
+    {
+      "file": "s0-firm.wav",
+      "sentence": "Really?",
+      "intended": "firm",
+      "condition": "tone"
+    },
+    {
+      "file": "s0-plain.wav",
+      "sentence": "Really?",
+      "intended": "worried",
+      "condition": "plain"
+    },
+    {
+      "file": "s0-worried.wav",
+      "sentence": "Really?",
+      "intended": "worried",
+      "condition": "tone"
+    },
+    {
+      "file": "s1-plain.wav",
+      "sentence": "I will see you on Monday.",
+      "intended": "neutral",
+      "condition": "plain"
+    },
+    {
+      "file": "s1-neutral.wav",
+      "sentence": "I will see you on Monday.",
+      "intended": "neutral",
+      "condition": "tone"
+    },
+    {
+      "file": "s1-plain.wav",
+      "sentence": "I will see you on Monday.",
+      "intended": "happy",
+      "condition": "plain"
+    },
+    {
+      "file": "s1-happy.wav",
+      "sentence": "I will see you on Monday.",
+      "intended": "happy",
+      "condition": "tone"
+    },
+    {
+      "file": "s1-plain.wav",
+      "sentence": "I will see you on Monday.",
+      "intended": "asking",
+      "condition": "plain"
+    },
+    {
+      "file": "s1-asking.wav",
+      "sentence": "I will see you on Monday.",
+      "intended": "asking",
+      "condition": "tone"
+    },
+    {
+      "file": "s1-plain.wav",
+      "sentence": "I will see you on Monday.",
+      "intended": "sad",
+      "condition": "plain"
+    },
+    {
+      "file": "s1-sad.wav",
+      "sentence": "I will see you on Monday.",
+      "intended": "sad",
+      "condition": "tone"
+    },
+    {
+      "file": "s1-plain.wav",
+      "sentence": "I will see you on Monday.",
+      "intended": "firm",
+      "condition": "plain"
+    },
+    {
+      "file": "s1-firm.wav",
+      "sentence": "I will see you on Monday.",
+      "intended": "firm",
+      "condition": "tone"
+    },
+    {
+      "file": "s1-plain.wav",
+      "sentence": "I will see you on Monday.",
+      "intended": "worried",
+      "condition": "plain"
+    },
+    {
+      "file": "s1-worried.wav",
+      "sentence": "I will see you on Monday.",
+      "intended": "worried",
+      "condition": "tone"
+    }
+  ]
+}

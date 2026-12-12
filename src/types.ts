@@ -1,6 +1,10 @@
-/** The six tones Tone can speak in. */
-export type Tone = 'neutral' | 'happy' | 'asking' | 'sad' | 'firm' | 'worried';
-export const TONES: Tone[] = ['neutral', 'happy', 'asking', 'sad', 'firm', 'worried'];
+/**
+ * The four voices Tone speaks in. There were six (sad, firm and worried too), but in a listening
+ * test the six could not be told apart (1 of 12 named), so sad and firm became low and worried
+ * became asking. See spikes/NOTES.md.
+ */
+export type Tone = 'neutral' | 'happy' | 'asking' | 'low';
+export const TONES: Tone[] = ['neutral', 'happy', 'asking', 'low'];
 
 /** SDK expression names, confidence 0 to 100. */
 export type ExpressionName = 'angry' | 'contempt' | 'disgust' | 'fear' | 'happy' | 'neutral' | 'sad' | 'surprise';

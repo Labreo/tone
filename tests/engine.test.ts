@@ -49,10 +49,10 @@ describe('Engine', () => {
     const s = setup();
     s.face(0, 2000, { happy: 90 });
     s.at(2000);
-    s.engine.speak('Really?', 'firm');
+    s.engine.speak('Really?', 'low');
     s.at(2010);
     expect(s.runner.said[0]).toMatch(/Really\.$/);
-    expect(s.phrases()[0]).toMatchObject({ tone: 'firm', source: 'override' });
+    expect(s.phrases()[0]).toMatchObject({ tone: 'low', source: 'override' });
   });
 
   it('falls back to neutral when the face is lost, and says why', () => {
@@ -116,7 +116,7 @@ describe('Engine', () => {
     s.face(2033, 5000, { sad: 90 });
     s.engine.onTurn({ type: 'peak', t: 5000 });
     s.at(5010);
-    expect(s.phrases().map((p) => p.tone)).toEqual(['happy', 'sad']);
+    expect(s.phrases().map((p) => p.tone)).toEqual(['happy', 'low']);
   });
 
   it('cancel stops speech and clears the queue', () => {

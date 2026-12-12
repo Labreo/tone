@@ -90,7 +90,7 @@ function onEngine(e) {
       : e.source === 'fallback' ? `neutral: ${REASONS[e.reason] || e.reason}`
       : `face, ${Math.round(e.strength * 100)}%`;
     const p = e.prosody;
-    li.innerHTML = `<span class="t" style="color:var(--${e.tone})">${e.tone}</span> “${escapeHtml(e.text)}” <span class="why">· ${why} · ${e.pacing === 'start' ? 'started at once' : e.pacing === 'breath' ? 'started on your out-breath' : 'started after a pause'} · pitch ${p.pbas.toFixed(0)}, ${p.shape}, ${p.rate} wpm, volume ${p.volm}</span>`;
+    li.innerHTML = `<span class="t" style="color:var(--${e.tone})">${e.tone}</span> “${escapeHtml(e.text)}” <span class="why">· ${why} · ${e.pacing === 'start' ? 'started at once' : e.pacing === 'breath' ? 'started on your out-breath' : 'started after a pause'} · pitch ${p.body.toFixed(0)}→${p.last.toFixed(0)}, ${p.rate} wpm, volume ${p.volm}</span>`;
     $('log').appendChild(li);
   } else if (e.type === 'calibrated') {
     $('calib').textContent = `Calibrated. Out-breath starts at the ${e.polarity === 'trough' ? 'low' : 'high'} point of the trace${e.polarity ? '' : ' (default, not enough breaths seen)'}.`;
@@ -168,10 +168,10 @@ function showProfile(p, error) {
 TonePreview.attach({ toggle: $('pv-toggle'), blur: $('pv-blur'), box: $('pv-box'), video: $('pv-video'), status: $('pv-status') });
 $('stop').onclick = () => { $('pv-toggle').checked = false; $('pv-box').hidden = true; TonePreview.stop($('pv-video')); send({ type: 'stop' }); $('consent').hidden = false; $('app').hidden = true; };
 document.querySelectorAll('.tone').forEach((b) => (b.onclick = () => setOverride(b.dataset.tone)));
-const ORDER = ['', 'neutral', 'happy', 'asking', 'sad', 'firm', 'worried'];
+const ORDER = ['', 'neutral', 'happy', 'asking', 'low'];
 document.addEventListener('keydown', (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); $('speak').click(); }
   else if (e.key === 'Escape') $('cancel').click();
-  else if (e.altKey && /^Digit[0-6]$/.test(e.code)) { e.preventDefault(); setOverride(ORDER[Number(e.code.slice(5))]); }
+  else if (e.altKey && /^Digit[0-4]$/.test(e.code)) { e.preventDefault(); setOverride(ORDER[Number(e.code.slice(5))]); }
 });
 connect();

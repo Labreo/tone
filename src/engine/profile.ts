@@ -52,13 +52,15 @@ export function buildProfile(holds: Hold[], label: string, createdAt = new Date(
 export function classify(p: FaceProfile, v: number[]): { tone: Tone; strength: number; target: ExpressionName } {
   let best = p.faces[0];
   for (const f of p.faces) if (dist(v, f.vector) < dist(v, best.vector)) best = f;
-  if (best.tone === 'neutral') return { tone: 'neutral', strength: 0, target: best.target };
+  // The face, not the stored tone, decides: profiles saved before the four voices still say "firm".
+  const tone = EXPRESSION_TONE[best.target];
+  if (tone === 'neutral') return { tone: 'neutral', strength: 0, target: best.target };
   const dir = best.vector.map((x, i) => x - p.neutral[i]);
   const len2 = dir.reduce((a, x) => a + x * x, 0);
   const along = len2 ? dir.reduce((a, x, i) => a + x * (v[i] - p.neutral[i]), 0) / len2 : 0;
   const strength = Math.max(0, Math.min(1, along));
   if (strength < NEUTRAL_BELOW) return { tone: 'neutral', strength: 0, target: best.target };
-  return { tone: best.tone, strength, target: best.target };
+  return { tone, strength, target: best.target };
 }
 
 export interface CrossRow { target: ExpressionName; expected: Tone; got: Tone; strength: number }

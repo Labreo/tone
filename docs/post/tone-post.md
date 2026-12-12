@@ -17,12 +17,13 @@ Check the challenge tag name on the live challenge page before publishing.
 
 Type "Really?" into a text-to-speech app and it says "Really?" the same way every time. It can't tell whether you're surprised, delighted or fed up, because the person typing can't say it out loud. Text-to-speech is the voice of people who can type but can't speak: after a laryngectomy, on prescribed voice rest, or with selective mutism. Their face still does what a voice would do.
 
-**Tone** reads your face and your breathing through an ordinary webcam with the Presage SmartSpectra SDK, then speaks what you typed in the tone your face is making. Smile and "Really?" comes out high and bright. Raise your eyebrows and it comes out as a question. Frown and it comes out low and flat. Long text is spoken in phrases, and each phrase starts as you breathe out, the way spoken phrases follow breath.
+**Tone** reads your face and your breathing through an ordinary webcam with the Presage SmartSpectra SDK, then speaks what you typed in the tone your face is making. Smile and "Really?" comes out high and bright. Raise your eyebrows and it comes out as a question. Frown and it comes out low and slow. Long text is spoken in phrases, and each phrase starts as you breathe out, the way spoken phrases follow breath.
 
 Two things I didn't plan for turned out to matter most, and both came from measuring my own face:
 
-1. **The SDK's labels didn't match my faces.** My raised eyebrows scored "neutral" 79 out of 100, and my relaxed face scored "sad" 55. Using the labels directly, Tone read only **17 of 36** held faces right over two sessions. So Tone now learns *your* faces from one camera check and matches against all 8 expression scores. Taught in one session and tested in the other, it read **28 of 36**.
-2. **The out-breath is the peak of the chest trace, not the longer half.** My first rule picked the wrong turn of the breathing trace and found 1 of 24 paced out-breaths. Measured against the cue, peaks land about 0.4 s after it, so Tone now uses peaks: **22 of 24**, then **23 of 24** in a second session it was never tuned on.
+1. **The SDK's labels didn't match my faces.** My raised eyebrows scored "neutral" 79 out of 100, and my relaxed face scored "sad" 55. Using the labels directly, Tone gave the intended voice for **25 of 36** held faces over two sessions, and only 10 of 18 in one of them. So Tone now learns *your* faces from one camera check and matches against all 8 expression scores. Taught in one session and tested in the other, it got **31 of 36**.
+2. **Six voices were too many to hear.** In my first listening test I named the right tone for 1 of 12 clips: I could hear the voice change, but happy and asking sounded the same. So Tone now has four voices built to be far apart, and I measured them before listening again.
+3. **The out-breath is the peak of the chest trace, not the longer half.** My first rule picked the wrong turn of the breathing trace and found 1 of 24 paced out-breaths. Measured against the cue, peaks land about 0.4 s after it, so Tone now uses peaks: **22 of 24**, then **23 of 24** in a second session it was never tuned on.
 
 It runs on a Mac with the built-in camera and the macOS voice. Nothing is uploaded by Tone.
 
@@ -30,7 +31,7 @@ It runs on a Mac with the built-in camera and the macOS voice. Nothing is upload
 
 <!-- NEEDS: one continuous live take, real camera, sound on, 60 to 90 s:
   1. consent screen, Start camera, preview with "Live · Presage SmartSpectra" badge
-  2. type "Really?", say it three ways with the face: smile, raised brows, frown. Three voices.
+  2. type "Really?", say it three ways with the face: smile, raised brows, frown. Three of the four voices.
   3. paste a paragraph; it is spoken phrase by phrase on each out-breath, breath trace visible
   4. press a tone button to show the override wins over the face
 -->
@@ -40,7 +41,7 @@ It runs on a Mac with the built-in camera and the macOS voice. Nothing is upload
 
 | Smile | Raised brows | Frown |
 |---|---|---|
-| ![Smiling at the camera; Tone shows "Happy 100%" and speaks "Really!" with a high, arched pitch](GIF_URL_1) | ![Eyebrows raised; Tone shows "Asking" and speaks "Really?" with a rising pitch](GIF_URL_2) | ![Frowning; Tone shows "Firm" and speaks "Really." low and falling](GIF_URL_3) |
+| ![Smiling at the camera; Tone shows "Happy 100%" and speaks "Really!" with a high, arched pitch](GIF_URL_1) | ![Eyebrows raised; Tone shows "Asking" and speaks "Really?" with a rising pitch](GIF_URL_2) | ![Frowning; Tone shows "Low" and speaks "Really." low and slow](GIF_URL_3) |
 
 What happened in that take, from the page's own readout: <!-- NEEDS: numbers from the take (tone and strength per say, phrases paced by breath vs fixed pause) -->
 
@@ -72,20 +73,27 @@ Stack: TypeScript on Node 22, `@smartspectra/node-sdk` 3.5.0 for the camera and 
 
 ### Face to voice
 
-Each tone sets macOS `say`'s base pitch, pitch shape, rate and volume, scaled by how strong the expression is:
+Tone started with six voices: neutral, happy, asking, sad, firm and worried. Each set macOS `say`'s pitch, pitch shape, rate and volume, and on a pitch tracker they were all different. Then I took my own blind listening test: 24 clips in random order, half plain `say`, half Tone. I named the intended tone for **1 of 12** Tone clips, worse than guessing. I could hear that something changed (I never heard a happy, asking, sad, firm or worried clip as neutral), but happy and asking swapped every time, and sad, firm and worried blurred together.
 
-| Tone | Your face | Base pitch | Shape | Rate (wpm) | Volume |
+So I cut to four voices and pushed them apart, each on more than one dimension:
+
+| Voice | Your face | Pitch (`say` units, words then last word) | Rate (wpm) | Volume | Ending |
 |---|---|---|---|---|---|
-| Neutral | relaxed | 46 | flat | 180 | 0.8 |
-| Happy | smile | 52 | arch | 200 | 0.9 |
-| Asking | raised brows | 48 | rise | 185 | 0.85 |
-| Sad | sad | 40 | fall | 145 | 0.6 |
-| Firm | frown | 43 | fall | 170 | 1.0 |
-| Worried | worried | 50 | rise | 210 | 0.7 |
+| Neutral | relaxed | 46, 46 | 180 | 0.8 | as typed |
+| Happy | smile | 60, then down to 56 | 215 | 1.0 | `!` (falls) |
+| Asking | raised brows, worried | 44, then up to 56 | 175 | 0.85 | `?` |
+| Low | sad, frown | 36, then down to 32 | 135 | 0.55 | `.` |
 
-I measured the rendered clips instead of trusting my ears. For "Really?", the asking voice rises 81 Hz from start to end, firm falls 77 Hz, and sad is the lowest (114 Hz) and quietest. Over a longer sentence, asking rises 120 Hz.
+The key change is the last word. Happy used to rise like a question; now it starts high and comes down. Asking stays level and jumps on the last word. Measured on the rendered clips:
 
-<!-- NEEDS (optional): listening test result, labelled "Listener: me (the author, who knew the design)". Measured table above carries the claim without it. -->
+| Voice | "I will see you on Monday." pitch | Pitch change, start to end | Length |
+|---|---|---|---|
+| Neutral | 193 Hz | -43 Hz | 1.33 s |
+| Happy | 356 Hz | -139 Hz | 1.12 s |
+| Asking | 185 Hz | +155 Hz | 1.33 s |
+| Low | 97 Hz | -15 Hz | 1.47 s |
+
+<!-- NEEDS: listening test round 2 (same 24-clip test, three sentences, four voices). Then one line: "Second round, same listener: X of 12." Label both rounds "Listener: me, the author, who knew the design". -->
 
 ### What my face actually scores
 
@@ -93,21 +101,21 @@ I built a 6-minute camera check: hold each of six faces three times, breathe to 
 
 ![Heatmap of mean SmartSpectra expression scores for six faces held three times each. Smile scores happy 99. Raised brows score neutral 79, not surprise. The relaxed face scores sad 55. Sad scores sad 64. The firm frown splits between angry 48 and sad 38. Worried scores neutral 51.](https://raw.githubusercontent.com/Labreo/tone/main/docs/post/figures/sdk-scores-by-face.png)
 
-A smile is unmistakable. Everything else lands somewhere I didn't expect. My raised eyebrows, the face that should mean "asking", score as **neutral**. My resting face scores as **sad**, which would make Tone sound glum whenever I stop smiling. Calibrating against the resting face helps a little, but not enough: Tone read 6 of 18 holds right in that session.
+A smile is unmistakable. Everything else lands somewhere I didn't expect. My raised eyebrows, the face that should mean "asking", score as **neutral**. My resting face scores as **sad**, which would make Tone sound glum whenever I stop smiling. Calibrating against the resting face helps a little, but not enough: in that session the labels gave the intended voice for 10 of 18 holds, and never for my resting face or my raised brows.
 
 Each face still has its own pattern across the 8 scores, even when the top label is wrong. So the check now ends with **Teach Tone these faces**: Tone keeps the average 8-score pattern of each face (48 numbers, no image), and live it picks the nearest one. Strength is how far along the line from your relaxed face to that face you are, so a half-smile still sounds like half a smile.
 
-![Bar chart of holds read as the intended tone over two camera checks, 6 holds per face. SDK labels, then taught in the same session, then taught in the other session: relaxed 1, 2, 4; smile 6, 6, 6; raised brows 1, 4, 3; sad 5, 5, 5; firm frown 4, 5, 6; worried 0, 2, 4. Totals 17, 24 and 28 of 36.](https://raw.githubusercontent.com/Labreo/tone/main/docs/post/figures/taught-vs-sdk.png)
+![Bar chart of holds given the intended voice over two camera checks, 6 holds per face. SDK labels, then taught in the same session, then taught in the other session: relaxed 1, 2, 4; smile 6, 6, 6; raised brows 2, 5, 4; sad 6, 5, 5; firm frown 6, 6, 6; worried 4, 5, 6. Totals 25, 29 and 31 of 36.](https://raw.githubusercontent.com/Labreo/tone/main/docs/post/figures/taught-vs-sdk.png)
 
 I ran the camera check twice, six hours apart, and scored three ways. No hold is ever scored by faces learned from itself:
 
 | Reading the 36 holds with | Right |
 |---|---|
-| The SDK's labels | 17 |
-| Faces taught from the other holds of the same session | 24 |
-| **Faces taught in the other session** | **28** |
+| The SDK's labels | 25 |
+| Faces taught from the other holds of the same session | 29 |
+| **Faces taught in the other session** | **31** |
 
-The last row is the one that matters, because it's how Tone is used: teach it once, use it later. My SDK-label score moved from 6 of 18 in the morning to 11 of 18 in the evening, so the labels depend on the session; the taught faces held up in both directions (13 of 18 and 15 of 18). Raised brows and worried are still the pair it mixes up most.
+The last row is the one that matters, because it's how Tone is used: teach it once, use it later. The SDK's labels swing with the session: 10 of 18 in the morning, 15 of 18 in the evening, when they did slightly better than my taught faces (14). The taught faces were steadier (17 and 14), and they fix the two faces that matter most for a voice: my resting face no longer sounds sad, and raised brows sound like a question. Relaxed and raised brows are still the weakest.
 
 ### Breath sets the pace
 
@@ -128,7 +136,7 @@ Two fixes got it there, both from my own recording. My first rule treated the lo
 
 - **It needs Presage's servers for the whole session.** The SDK checks usage while the camera is on and downloads its expression model each session. During my first runs their model server returned 503 and readings stopped mid-check. Tone now restarts the SDK after 15 s of silence, retries for about 3 minutes, and the check pauses and redoes the interrupted step.
 - **Framing matters.** Breathing needs your head and the top of your chest in view. Sitting too close gave 918 "chest not visible" warnings in my first run, so the page now tells you how to sit.
-- **Raised brows and worried get mixed up** on my face, and every number here is from one person.
+- **Four voices, not six.** The macOS voice can only move so far; sad and firm share the low voice, and worried shares asking. Every number here is from one person, and the listener was me.
 - **It's for people whose face moves freely.** It isn't suited to anyone whose facial movement is affected.
 - **macOS only**, because the voice is macOS `say`.
 
@@ -142,7 +150,7 @@ Two fixes got it there, both from my own recording. My first rule treated the lo
 - **What is read:** facial expression scores and the upper-chest breathing trace, through the SmartSpectra SDK, only to choose a voice and pace phrases. Tone makes no judgement about health or feelings.
 - **Processing:** on your Mac. Tone never asks the SDK for video and never records audio. Speech is made by macOS.
 - **Camera preview:** optional and off by default. It's the browser's own copy of the camera, shown only on that page, with a blur option, never sent or saved.
-- **Storage:** nothing by default, and typed text is never stored. If you tick "Save signal values", numbers only (expression scores, breathing trace, face status) go to `recordings/`. If you teach Tone your faces, it keeps 48 numbers (8 average scores for each of 6 faces) in `profiles/face.json`. No image of your face is kept.
+- **Storage:** nothing by default, and typed text is never stored. If you tick "Save signal values", numbers only (expression scores, breathing trace, face status) go to `recordings/`. If you teach Tone your faces, it keeps 48 numbers (8 average scores for each of the 6 faces it asks for) in `profiles/face.json`. No image of your face is kept.
 - **Sharing:** none. Tone uploads nothing and its page listens on 127.0.0.1 only.
 - **Retention and deletion:** saved files and your taught faces stay until you press "Delete my saved files", which removes both.
 - **SDK telemetry:** off (`enableTelemetry: false`). The SDK still contacts Presage to check the API key, to check usage during the session, and to download its expression model.

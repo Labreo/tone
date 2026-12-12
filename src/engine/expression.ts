@@ -5,11 +5,11 @@ import { classify, vectorOf, type FaceProfile } from './profile';
 export const EXPRESSION_TONE: Record<ExpressionName, Tone> = {
   happy: 'happy',
   surprise: 'asking',
-  sad: 'sad',
-  angry: 'firm',
-  contempt: 'firm',
-  disgust: 'firm',
-  fear: 'worried',
+  sad: 'low',
+  angry: 'low',
+  contempt: 'low',
+  disgust: 'low',
+  fear: 'asking',
   neutral: 'neutral',
 };
 const NAMES = Object.keys(EXPRESSION_TONE) as ExpressionName[];
@@ -68,7 +68,7 @@ export class ExpressionWindow {
       const v = Math.max(0, (m[name] ?? 0) - (this.base[name] ?? 0));
       lifted[name] = v;
       const tone = EXPRESSION_TONE[name];
-      byTone.set(tone, Math.max(byTone.get(tone) ?? 0, v)); // max, so three "firm" signals don't add up
+      byTone.set(tone, Math.max(byTone.get(tone) ?? 0, v)); // max, so four "low" signals don't add up
     }
     if (this.profile) {
       const r = classify(this.profile, vectorOf(m));

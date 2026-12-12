@@ -15,7 +15,7 @@ It is meant for people who can type but cannot use their voice, and whose face a
 | Face validation | `validationStatus` | Face not readable: neutral voice, and the page says why |
 | Breathing rate | `breathing.rate` | Shown on the page; no out-breath seen for 8 s switches pacing to a fixed 1 s pause until two out-breaths are seen again |
 
-Six tones: neutral, happy, asking, sad, firm, worried. Each sets the pitch, a word-by-word pitch contour, the speaking rate, the volume, and (when strong) the final punctuation. The tone buttons (or Option+1…6) always win over your face; Option+0 hands control back to your face.
+Four voices: neutral, happy, asking, low. A smile gives happy; raised brows or a worried face give asking; a sad face or a frown give low. Each voice sets the pitch of the body of the phrase and of its last word, the speaking rate, the volume, and (when strong) the final punctuation. There were six until a listening test showed they could not be told apart (see `spikes/NOTES.md`). The tone buttons (or Option+1…4) always win over your face; Option+0 hands control back to your face.
 
 ## Requirements
 
@@ -78,7 +78,7 @@ npm run clips
 npm start   # or npm run replay
 ```
 
-Open <http://127.0.0.1:8780/listen/>. Each listener hears 24 clips in random order (two neutral sentences, six intended tones, plain `say` and Tone) and picks the tone they hear; answers download as a JSON file. Score them with:
+Open <http://127.0.0.1:8780/listen/>. Each listener hears 24 clips in random order (three neutral sentences, four voices, plain `say` and Tone) and picks the tone they hear; answers download as a JSON file. Score them with:
 
 ```bash
 npm run score -- path/to/*.json
