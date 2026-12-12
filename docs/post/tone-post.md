@@ -22,7 +22,7 @@ Type "Really?" into a text-to-speech app and it says "Really?" the same way ever
 Two things I didn't plan for turned out to matter most, and both came from measuring my own face:
 
 1. **The SDK's labels didn't match my faces.** My raised eyebrows scored "neutral" 79 out of 100, and my relaxed face scored "sad" 55. Using the labels directly, Tone gave the intended voice for **25 of 36** held faces over two sessions, and only 10 of 18 in one of them. So Tone now learns *your* faces from one camera check and matches against all 8 expression scores. Taught in one session and tested in the other, it got **31 of 36**.
-2. **Six voices were too many to hear.** In my first listening test I named the right tone for 1 of 12 clips: I could hear the voice change, but happy and asking sounded the same. So Tone now has four voices built to be far apart, and I measured them before listening again.
+2. **Six voices were too many to hear.** In my first listening test I named the right tone for 1 of 12 clips: I could hear the voice change, but happy and asking sounded the same. So Tone now has four voices built to be far apart. Same test again: **8 of 12**, against 3 of 12 for plain speech (chance is 3).
 3. **The out-breath is the peak of the chest trace, not the longer half.** My first rule picked the wrong turn of the breathing trace and found 1 of 24 paced out-breaths. Measured against the cue, peaks land about 0.4 s after it, so Tone now uses peaks: **22 of 24**, then **23 of 24** in a second session it was never tuned on.
 
 It runs on a Mac with the built-in camera and the macOS voice. Nothing is uploaded by Tone.
@@ -93,7 +93,14 @@ The key change is the last word. Happy used to rise like a question; now it star
 | Asking | 185 Hz | +155 Hz | 1.33 s |
 | Low | 97 Hz | -15 Hz | 1.47 s |
 
-<!-- NEEDS: listening test round 2 (same 24-clip test, three sentences, four voices). Then one line: "Second round, same listener: X of 12." Label both rounds "Listener: me, the author, who knew the design". -->
+Then the same blind test again, 24 clips in random order, now three sentences and four choices:
+
+| Listening test (listener: me, the author) | Plain `say` | Tone |
+|---|---|---|
+| Round 1, six voices (chance 2 of 12) | 2 of 12 | **1 of 12** |
+| Round 2, four voices (chance 3 of 12) | 3 of 12 | **8 of 12** |
+
+In round 2, low was right 3 of 3, happy and neutral 2 of 3 each, and asking only 1 of 3: I heard it as happy twice, because both now have a high word in them. Plain speech stayed at chance, as it should, since it's the same clip whatever the intended tone. One listener who knew the design is weak evidence, so the measured pitch table above is the stronger claim; the listening test is what told me which voices to fix.
 
 ### What my face actually scores
 
@@ -136,7 +143,8 @@ Two fixes got it there, both from my own recording. My first rule treated the lo
 
 - **It needs Presage's servers for the whole session.** The SDK checks usage while the camera is on and downloads its expression model each session. During my first runs their model server returned 503 and readings stopped mid-check. Tone now restarts the SDK after 15 s of silence, retries for about 3 minutes, and the check pauses and redoes the interrupted step.
 - **Framing matters.** Breathing needs your head and the top of your chest in view. Sitting too close gave 918 "chest not visible" warnings in my first run, so the page now tells you how to sit.
-- **Four voices, not six.** The macOS voice can only move so far; sad and firm share the low voice, and worried shares asking. Every number here is from one person, and the listener was me.
+- **Four voices, not six.** The macOS voice can only move so far; sad and firm share the low voice, and worried shares asking. Asking is still the voice I mistook most (for happy).
+- **One person.** Every number here is from my face and my ears.
 - **It's for people whose face moves freely.** It isn't suited to anyone whose facial movement is affected.
 - **macOS only**, because the voice is macOS `say`.
 

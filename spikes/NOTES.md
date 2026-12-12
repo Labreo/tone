@@ -142,3 +142,11 @@ Face scores with four voices (same recordings, same profiles):
 Evening: SDK labels beat taught faces by one hold. Taught faces still fix relaxed (1 → 4 of 6) and raised brows (2 → 4 of 6).
 
 Listening test round 2 clips: 3 sentences x 4 voices x (plain, Tone) = 24 trials. Round 1 manifest kept in `eval/listening/round1-clips/manifest.json`.
+
+## Listening test round 2, four voices (2026-12-12, Kanak)
+
+`eval/listening/tone-listening-KW-1797087059859.json`. 24 trials, chance 25%.
+
+- Tone clips: **8 of 12** (67%). Plain `say`: 3 of 12 (25%, chance).
+- By voice: low 3/3, happy 2/3, neutral 2/3, asking 1/3 (heard as happy 2 of 3).
+- Round 1 (six voices) was 1 of 12. Same listener, who knew the design and had seen round 1's confusions, so round 2 is biased upward; not re-tuned after it.
