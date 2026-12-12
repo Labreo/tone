@@ -42,14 +42,51 @@ export function faceStatusFor(name: string): FaceStatus {
   }
 }
 
+/**
+ * Decides when the SDK has gone quiet. Seen live: expressions stopped first, then all readings,
+ * and the SDK reported an error only 55 s later. Times in ms on any one clock.
+ */
+export class ReadingWatch {
+  private lastMetrics: number | null = null;
+  private lastExpr = -Infinity;
+  private faceOkSince: number | null = null;
+
+  constructor(private silenceMs: number) {}
+
+  onMetrics(t: number, hasExpression: boolean) {
+    this.lastMetrics = t;
+    if (hasExpression) this.lastExpr = t;
+  }
+
+  onFace(t: number, ok: boolean) {
+    if (ok && this.faceOkSince === null) this.faceOkSince = t;
+    if (!ok) this.faceOkSince = null;
+  }
+
+  /** A reason to restart, or null. Nothing is flagged before the first readings arrive. */
+  check(t: number): string | null {
+    if (this.lastMetrics === null) return null;
+    if (t - this.lastMetrics > this.silenceMs) return `no readings for ${this.silenceMs / 1000} s`;
+    if (this.faceOkSince !== null && t - Math.max(this.lastExpr, this.faceOkSince) > this.silenceMs) {
+      return `no expression readings for ${this.silenceMs / 1000} s`;
+    }
+    return null;
+  }
+}
+
 const CAMERA_DENIED = 'Camera unavailable. Allow Camera for the app that runs Tone (System Settings > Privacy & Security > Camera), then start again.';
 /** Waits before each automatic retry after a server-side SDK error. */
-export const RETRY_DELAYS_MS = [5000, 10000, 20000];
+export const RETRY_DELAYS_MS = [5000, 10000, 20000, 30000, 30000, 30000, 30000, 30000];
+/** Readings stopping this long (after they started) counts as a failure. Seen live: the SDK
+ * went 55 s without readings before it reported "A network error occurred". */
+export const SILENCE_MS = 15000;
 
 export class LivePresage {
   private ss: SDKModule;
   private retries = 0;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
+  private watchdog: ReturnType<typeof setInterval> | null = null;
+  private watch = new ReadingWatch(SILENCE_MS);
   private cameraHint = 'FaceTime';
   private sdk: InstanceType<SDKModule['SmartSpectraSDK']> | null = null;
   private decoder = new PacketDecoder();
@@ -92,29 +129,26 @@ export class LivePresage {
     });
     this.sdk = sdk;
     this.decoder = new PacketDecoder();
+    this.armWatchdog();
     sdk.on('processingStatus', (p: number) => this.update({ processing: p }));
     sdk.on('validationStatus', (code: number) => {
       const name = this.validationNames[code] ?? String(code);
       this.update({ validation: code, hint: HINTS[name] ?? name });
-      this.onSignal({ kind: 'face', t: this.now(), status: faceStatusFor(name), code });
+      const status = faceStatusFor(name);
+      this.watch.onFace(Date.now(), status === 'ok');
+      this.onSignal({ kind: 'face', t: this.now(), status, code });
     });
     sdk.on('error', (code: number, message: string) => {
       if (this.sdk !== sdk) return; // a replaced instance
-      this.onSignal({ kind: 'face', t: this.now(), status: 'no_face' });
-      if (code === 7) { this.update({ error: CAMERA_DENIED }); return; }
-      // Seen live: Presage's model server answered 503 "Model not available. Please retry."
-      // The SDK then stays in an invalid state, so retry with a fresh instance.
-      if (this.retries < RETRY_DELAYS_MS.length) {
-        const wait = RETRY_DELAYS_MS[this.retries++];
-        this.update({ error: `Presage's servers did not answer (${message}). Retrying in ${wait / 1000} s (attempt ${this.retries} of ${RETRY_DELAYS_MS.length})...` });
-        if (this.retryTimer) clearTimeout(this.retryTimer);
-        this.retryTimer = setTimeout(() => { this.retryTimer = null; void this.open(); }, wait);
-      } else {
-        this.update({ error: `Presage's servers are still not answering (${message}). Wait a few minutes, then press Try again.` });
-      }
+      if (code === 7) { this.onSignal({ kind: 'face', t: this.now(), status: 'no_face' }); this.update({ error: CAMERA_DENIED }); return; }
+      this.fail(message);
     });
     sdk.on('metrics', (buf: ArrayBuffer | Uint8Array) => {
-      for (const e of this.decoder.decode(new Uint8Array(buf), this.now())) this.onSignal(e);
+      if (this.sdk !== sdk) return;
+      this.retries = 0; // readings are flowing: a later failure gets the full set of retries
+      const events = this.decoder.decode(new Uint8Array(buf), this.now());
+      this.watch.onMetrics(Date.now(), events.some((e) => e.kind === 'expression'));
+      for (const e of events) this.onSignal(e);
     });
     try {
       sdk.useCamera(ss.CameraSelection.byId(cam.id), { width: 1280, height: 720, fps: 30 });
@@ -126,12 +160,41 @@ export class LivePresage {
     }
   }
 
+  /** Seen live: Presage's model server answered 503, usage checks timed out, readings stopped.
+   * The SDK then stays in an invalid state, so retry with a fresh instance. */
+  private fail(message: string) {
+    this.disarmWatchdog();
+    this.onSignal({ kind: 'face', t: this.now(), status: 'no_face' });
+    if (this.retries < RETRY_DELAYS_MS.length) {
+      const wait = RETRY_DELAYS_MS[this.retries++];
+      this.update({ error: `Presage's servers did not answer (${message}). Retrying in ${wait / 1000} s (attempt ${this.retries} of ${RETRY_DELAYS_MS.length})...` });
+      if (this.retryTimer) clearTimeout(this.retryTimer);
+      this.retryTimer = setTimeout(() => { this.retryTimer = null; void this.open(); }, wait);
+    } else {
+      this.update({ error: `Presage's servers are still not answering (${message}). Wait a few minutes, then press Try again.` });
+    }
+  }
+
+  private armWatchdog() {
+    this.disarmWatchdog();
+    this.watch = new ReadingWatch(SILENCE_MS);
+    this.watchdog = setInterval(() => {
+      const why = this.watch.check(Date.now());
+      if (why) this.fail(why);
+    }, 1000);
+  }
+
+  private disarmWatchdog() {
+    if (this.watchdog) { clearInterval(this.watchdog); this.watchdog = null; }
+  }
+
   async stop() {
     if (this.retryTimer) { clearTimeout(this.retryTimer); this.retryTimer = null; }
     await this.close();
   }
 
   private async close() {
+    this.disarmWatchdog();
     const sdk = this.sdk;
     this.sdk = null;
     if (!sdk) return;

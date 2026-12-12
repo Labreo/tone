@@ -17,6 +17,7 @@ const IN_MS = 2000, OUT_MS = 3000;
 const FREE_MS = QUICK ? 15000 : 60000;
 
 let ws, faceOk = false, exprOk = false, hint = '', file = '', aborted = false, started = false;
+let errorShown = false, lastBreathAt = 0;
 const send = (o) => ws.readyState === 1 && ws.send(JSON.stringify(o));
 const mark = (label) => send({ type: 'mark', label });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -30,11 +31,13 @@ function connect() {
       if (x.type === 'signals') {
         faceOk = x.face.status === 'ok';
         exprOk = !!x.tone; // expression readings arrived in the last 1.5 s
+        if (x.breath.length) lastBreathAt = Date.now();
         $('face').textContent = faceOk ? 'face found' : `face: ${x.face.status.replace('_', ' ')}`;
         $('face').classList.toggle('bad', !faceOk);
       } else if (x.type === 'status') {
         hint = x.status.hint || '';
-        $('err').hidden = !x.status.error;
+        errorShown = !!x.status.error;
+        $('err').hidden = !errorShown;
         $('errtext').textContent = x.status.error || '';
       } else if (x.type === 'recording' && x.file) {
         file = x.file;
@@ -47,31 +50,56 @@ function show(step, prompt, sub) { $('step').textContent = step; $('prompt').tex
 let total = 0, doneMs = 0;
 function progress(ms) { doneMs += ms; $('bar').style.width = `${Math.min(100, (doneMs / total) * 100)}%`; }
 
-async function countdown(ms) {
+// What each step needs to be worth scoring. Readings can stop when Presage's servers fail
+// (seen live); a step that loses them is marked void and done again once they are back.
+const NEEDS = {
+  face: () => !errorShown && exprOk,
+  breath: () => !errorShown && Date.now() - lastBreathAt < 2000,
+};
+const GRACE_MS = 1500; // short gaps between packets are normal
+
+/** Resolves true if the time ran out with readings present, false if they dropped. */
+async function countdown(ms, need) {
   const end = Date.now() + ms;
+  let badSince = 0;
   while (!aborted && Date.now() < end) {
+    if (need) {
+      badSince = need() ? 0 : badSince || Date.now();
+      if (badSince && Date.now() - badSince > GRACE_MS) { $('count').textContent = ''; return false; }
+    }
     $('count').textContent = Math.ceil((end - Date.now()) / 1000);
     await sleep(100);
   }
   $('count').textContent = '';
   progress(ms);
+  return true;
 }
 
-// Ready = face found AND expression readings flowing (the expression model downloads from
-// Presage once a face is seen, which can take a while or fail on their side).
-async function waitForReadings() {
-  show('Getting ready', 'Look at the camera', '');
+// Ready = face framed with chest in view AND expression readings flowing (the expression model
+// downloads from Presage once a face is seen, which can take a while or fail on their side).
+async function waitForReadings(title = 'Getting ready') {
+  show(title, 'Look at the camera', '');
   let okSince = 0;
   while (!aborted) {
-    // The check also needs the chest in view (breathing), so wait for the SDK's plain "Face found".
     const framed = hint === 'Face found' || hint.startsWith('Replay');
-    const ready = faceOk && exprOk && framed;
+    const ready = faceOk && exprOk && framed && !errorShown;
     okSince = ready ? okSince || Date.now() : 0;
     if (okSince && Date.now() - okSince > 2000) break; // steady for 2 s
-    $('sub').textContent = !faceOk || !framed ? (hint || 'Starting the camera…')
+    $('sub').textContent = errorShown ? 'Waiting for Presage to come back. This step will start again.'
+      : !faceOk || !framed ? (hint || 'Starting the camera…')
       : !exprOk ? 'Face found. Waiting for expression readings (Presage is loading its model)…'
       : 'Readings coming in…';
     await sleep(200);
+  }
+}
+
+/** Runs one step; if its readings drop, voids it, waits for readings and runs it again. */
+async function step(body) {
+  while (!aborted) {
+    if (await body()) return;
+    if (aborted) return;
+    mark('void');
+    await waitForReadings('Paused: readings stopped');
   }
 }
 
@@ -79,10 +107,12 @@ async function breathe(ms, label) {
   const c = $('circle');
   c.hidden = false;
   const start = performance.now();
-  let lastPhase = '';
+  let lastPhase = '', badSince = 0, ok = true;
   while (!aborted) {
     const el = performance.now() - start;
     if (el >= ms) break;
+    badSince = NEEDS.breath() ? 0 : badSince || Date.now();
+    if (badSince && Date.now() - badSince > GRACE_MS) { ok = false; break; }
     const ph = el % (IN_MS + OUT_MS);
     const inhale = ph < IN_MS;
     const k = inhale ? ph / IN_MS : 1 - (ph - IN_MS) / OUT_MS;
@@ -98,7 +128,8 @@ async function breathe(ms, label) {
   }
   c.hidden = true;
   $('count').textContent = '';
-  progress(ms);
+  if (ok) progress(ms);
+  return ok;
 }
 
 async function run() {
@@ -112,36 +143,45 @@ async function run() {
   if (aborted) return;
   started = true;
 
-  show('Step 1 of 4', 'Relax your face', 'Breathe normally and look at the camera.');
-  mark('calibrate-start'); send({ type: 'calibrate' });
-  await countdown(5000);
-  mark('calibrate-end');
+  await step(async () => {
+    show('Step 1 of 4', 'Relax your face', 'Breathe normally and look at the camera.');
+    mark('calibrate-start');
+    if (!(await countdown(5000, NEEDS.face))) return false;
+    mark('calibrate-end');
+    return true;
+  });
 
   for (let i = 0; i < ORDER.length && !aborted; i++) {
     const [name, how] = FACES[ORDER[i]];
-    show(`Step 2 of 4 · expression ${i + 1} of ${ORDER.length}`, `Next: ${name}`, how);
-    await countdown(2000);
-    show(`Step 2 of 4 · expression ${i + 1} of ${ORDER.length}`, `${name}: hold it`, how);
-    mark(`hold:${ORDER[i]}`);
-    await countdown(4000);
-    mark('hold-end');
-    show(`Step 2 of 4 · expression ${i + 1} of ${ORDER.length}`, 'Relax', '');
-    await countdown(2000);
+    const label = `Step 2 of 4 · expression ${i + 1} of ${ORDER.length}`;
+    await step(async () => {
+      show(label, `Next: ${name}`, how);
+      await countdown(2000);
+      show(label, `${name}: hold it`, how);
+      mark(`hold:${ORDER[i]}`);
+      if (!(await countdown(4000, NEEDS.face))) return false;
+      mark('hold-end');
+      show(label, 'Relax', '');
+      await countdown(2000);
+      return true;
+    });
   }
 
-  if (!aborted) {
+  if (!aborted) await step(async () => {
     show('Step 3 of 4 · paced breathing', 'Breathe in', 'In while the circle grows, out while it shrinks. Through the nose or mouth, whichever is easy.');
     mark('paced-start');
-    await breathe(PACED_CYCLES * (IN_MS + OUT_MS), 'exhale');
+    if (!(await breathe(PACED_CYCLES * (IN_MS + OUT_MS), 'exhale'))) return false;
     mark('paced-end');
-  }
-  if (!aborted) {
+    return true;
+  });
+  if (!aborted) await step(async () => {
     show('Step 4 of 4 · normal breathing', 'Breathe normally', 'Sit still and breathe however you like.');
     mark('free-start');
-    await countdown(FREE_MS);
+    if (!(await countdown(FREE_MS, NEEDS.breath))) return false;
     mark('free-end');
-  }
-  finish();
+    return true;
+  });
+  if (!aborted) finish();
 }
 
 function finish() {

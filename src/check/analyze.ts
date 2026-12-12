@@ -17,6 +17,18 @@ export function readMarks(path: string): Mark[] {
   return out.sort((a, b) => a.t - b.t);
 }
 
+/** The last start..end pair with no void between them (the page redoes a section after a dropout). */
+function section(marks: Mark[], start: string, end: string): [number, number] | [undefined, undefined] {
+  let found: [number, number] | [undefined, undefined] = [undefined, undefined];
+  let open: number | null = null;
+  for (const m of marks) {
+    if (m.label === start) open = m.t;
+    else if (m.label === 'void') open = null;
+    else if (m.label === end && open !== null) { found = [open, m.t]; open = null; }
+  }
+  return found;
+}
+
 /** Time to react to a prompt; the start of each hold is not scored. */
 const REACTION_MS = 1000;
 
@@ -26,15 +38,16 @@ export interface ExpressionRow { target: ExpressionName; expected: Tone; got: To
 export function analyzeExpressions(events: SignalEvent[], marks: Mark[]): ExpressionRow[] {
   const w = new ExpressionWindow(Infinity);
   for (const e of events) if (e.kind === 'expression') w.add(e.t, e.scores);
-  const cs = marks.find((m) => m.label === 'calibrate-start');
-  const ce = marks.find((m) => m.label === 'calibrate-end');
-  if (cs && ce) w.calibrate(cs.t, ce.t);
+  const [cs, ce] = section(marks, 'calibrate-start', 'calibrate-end');
+  if (cs !== undefined && ce !== undefined) w.calibrate(cs, ce);
   const rows: ExpressionRow[] = [];
   for (let i = 0; i < marks.length; i++) {
     const m = marks[i];
     if (!m.label.startsWith('hold:')) continue;
-    const end = marks.slice(i + 1).find((x) => x.label === 'hold-end');
-    if (!end) continue;
+    // A hold counts only if its own hold-end comes before any void or the next hold.
+    const next = marks.slice(i + 1).find((x) => x.label === 'hold-end' || x.label === 'void' || x.label.startsWith('hold:'));
+    if (!next || next.label !== 'hold-end') continue;
+    const end = next;
     const target = m.label.slice(5) as ExpressionName;
     const r = w.toneAt(end.t, end.t - m.t - REACTION_MS);
     rows.push({ target, expected: EXPRESSION_TONE[target], got: r?.tone ?? null, strength: r?.strength ?? 0, samples: r?.samples ?? 0 });
@@ -91,8 +104,8 @@ const rates = (events: SignalEvent[], from: number, to: number) =>
 
 /** Paced section: detected exhale onsets against the page's exhale cues. Free section: onsets per minute. */
 export function analyzeBreath(events: SignalEvent[], marks: Mark[], toleranceMs = 1500): BreathResult {
-  const at = (label: string) => marks.find((m) => m.label === label)?.t;
-  const ps = at('paced-start'), pe = at('paced-end'), fs = at('free-start'), fe = at('free-end');
+  const [ps, pe] = section(marks, 'paced-start', 'paced-end');
+  const [fs, fe] = section(marks, 'free-start', 'free-end');
   const r: BreathResult = { polarity: null, cues: 0, hits: 0, missed: 0, extra: 0, medianLatencyMs: null, latenciesMs: [], sdkRateMedian: null, freeOnsetsPerMin: null, freeSdkRateMedian: null };
   if (ps != null && pe != null) {
     const turns = turnsBetween(events, ps, pe);

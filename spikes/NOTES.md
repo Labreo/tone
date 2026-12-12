@@ -56,3 +56,8 @@
 - Camera opened. Validation codes over 57 s: kChestNotVisible 918, kFaceTooLow 768, kFaceTooHigh 30, kOk 2. The SDK wants head and upper chest in frame; Tone had no hints for codes 4, 7, 15, 16, so the page showed nothing useful. Fixed: hints added; kChestNotVisible counts as a readable face (expressions need no chest).
 - Presage side: device pairing POST timed out (5 s), "Usage verification failed. Status code: 0", then the expressions model fetch returned 503 "Model not available. Please retry." five times; the SDK went into an invalid state. Hosts answered 200 from this Mac minutes later. Fixed: Tone retries with a fresh SDK after 5, 10 and 20 s, then shows Try again.
 - The expression model is not bundled (only face/pose landmark models ship in the package) and is not cached on disk: every session downloads it.
+
+## Second live run (2026-12-12 11:23, framing fixed)
+
+- The check passed the framing gate and ran to expression 11 of 18. Expression readings stopped 16 s into the check (one hold scored), breathing at 74 s, and the SDK reported "A network error occurred during SmartSpectra processing" only at 130 s; three retries then failed. This Mac reached Presage fine minutes later (15/15 requests, 0.8 s each; 0% packet loss).
+- Fixed: a watchdog restarts the SDK after 15 s with no readings, or no expression readings while the face is found; eight retries over about 3 minutes, reset whenever readings flow; the check page pauses a step whose readings drop, marks it void, and redoes it; scoring skips voided steps.

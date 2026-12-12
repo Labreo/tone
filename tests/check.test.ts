@@ -60,6 +60,30 @@ describe('analyzeExpressions', () => {
     expect(rows[0].got).toBe('happy');
   });
 
+  it('drops a hold the page voided and scores its redo', () => {
+    const voided: Mark[] = [
+      { t: 0, label: 'calibrate-start' }, { t: 5000, label: 'calibrate-end' },
+      { t: 6000, label: 'hold:happy' }, { t: 7500, label: 'void' },
+      { t: 12000, label: 'hold:happy' }, { t: 16000, label: 'hold-end' },
+    ];
+    const ev = expressions(0, 17000, (t) => (t >= 12000 && t < 16000 ? { happy: 90 } : { neutral: 80 }));
+    const rows = analyzeExpressions(ev, voided);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].got).toBe('happy');
+  });
+
+  it('calibrates on the last calibration that was not voided', () => {
+    const m: Mark[] = [
+      { t: 0, label: 'calibrate-start' }, { t: 2000, label: 'void' },
+      { t: 3000, label: 'calibrate-start' }, { t: 5000, label: 'calibrate-end' },
+      { t: 6000, label: 'hold:neutral' }, { t: 10000, label: 'hold-end' },
+    ];
+    // The voided try saw sad 0; the real resting face is sad 30. A sad-30 hold is then neutral,
+    // which it would not be against the voided baseline of 0.
+    const ev = expressions(0, 11000, (t) => (t < 2000 ? { sad: 0 } : { sad: 30 }));
+    expect(analyzeExpressions(ev, m)[0].got).toBe('neutral');
+  });
+
   it('reports no reading when the face was lost during a hold', () => {
     const gap = events.filter((e) => !(e.t >= 6000 && e.t < 10000));
     const rows = analyzeExpressions(gap, marks);
@@ -103,6 +127,16 @@ describe('analyzeBreath', () => {
     const { ev } = paced(0, 24); // breathing runs before the free section starts
     const r = analyzeBreath(ev, [{ t: 60000, label: 'free-start' }, { t: 120000, label: 'free-end' }]);
     expect(r.freeOnsetsPerMin).toBe(12);
+  });
+
+  it('scores the last paced section that finished without a void', () => {
+    const { ev, cues } = paced(0, 36);
+    const marks: Mark[] = [
+      { t: 0, label: 'paced-start' }, ...cues.filter((c) => c.t < 30000), { t: 30000, label: 'void' },
+      { t: 60000, label: 'paced-start' }, ...cues.filter((c) => c.t >= 60000), { t: 180000, label: 'paced-end' },
+    ];
+    const r = analyzeBreath(ev, marks);
+    expect(r.cues).toBe(cues.filter((c) => c.t >= 60000).length);
   });
 
   it('counts free-breathing onsets per minute', () => {
