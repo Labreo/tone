@@ -5,7 +5,7 @@ tags: devchallenge, presagechallenge, accessibility, webdev
 cover_image: https://raw.githubusercontent.com/Labreo/tone/main/docs/post/figures/cover.png
 ---
 
-*This is a submission for the [Presage SmartSpectra SDK Challenge: Round Two](https://dev.to/challenges/presage-2026-12-09).*
+*This is a submission for the [Presage SmartSpectra SDK Challenge: Round Two](https://dev.to/challenges/presage-2026-12-09)*
 
 ## What I Built
 
@@ -175,7 +175,7 @@ Two fixes got it there, both from my own recording. My first rule treated the lo
 
 ## Prize Categories
 
-**Best Accessibility or Wellbeing Use.** Tone is built to give tone of voice back to people who speak by typing. It uses two live SmartSpectra signals at once: expressions for what to say it like, breathing for when to say it. It adapts to the person's own face instead of assuming everyone's face matches the labels, a button always overrules it, and the camera stays off until you agree.
+**Best Accessibility or Wellbeing Use.** Tone is for people who can type but can't speak, for now or for good, and whose face still moves freely. Typed speech gives them one tone for a joke, a question and bad news; Tone is built to give them back the choice. It uses two live SmartSpectra signals at once: expressions for what to say it like, breathing for when to say it. It adapts to the person's own face instead of assuming everyone's face matches the labels, a button always overrules it, and the camera stays off until you agree.
 
 ## Consent and Data Handling
 
@@ -191,6 +191,8 @@ Two fixes got it there, both from my own recording. My first rule treated the lo
 - **SDK telemetry:** off (`enableTelemetry: false`). The SDK still contacts Presage to check the API key, to check usage during the session, and to download its expression model.
 - **AI services:** none. No language model is involved.
 
----
+## Agent Session
 
-*I built Tone with help from Claude Code, including the code, the scripted demo capture and the drafting of this post. The face, the breathing and the ears in every measurement are mine, and `npm run reproduce` re-checks the results from the recordings.*
+Trimmed excerpts from the build, in order: the camera check that showed my breathing rule was wrong, the listening test I failed, the four-voice redesign and its retest, and the Spoken list bug that making the demo video exposed. Cuts are marked […]. The early face scores (6 of 18) use the six voices Tone had then; the scores above use today's four.
+
+{% agent_session building-tone-my-own-data-proved-me-wrong-three-times-yxc5xd %}
