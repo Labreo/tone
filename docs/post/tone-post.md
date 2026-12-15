@@ -69,7 +69,7 @@ npm test                                      # 95 tests
 
 No camera? `npm run replay` plays a recorded signal file through the same engine.
 
-**Every number in this post can be re-run.** Both of my camera checks (numbers only: expression scores and the breathing trace, no video) and both listening-test answer files are in the repo, and `npm run reproduce` prints every table below from them, no camera or API key needed.
+**You can re-run the results.** Both of my camera checks (numbers only: expression scores and the breathing trace, no video) and both listening-test answer files are in the repo, and `npm run reproduce` prints the face, breathing and listening results below from them, no camera or API key needed.
 
 Stack: TypeScript on Node 22, `@smartspectra/node-sdk` 3.5.0 for the camera and signals, a local WebSocket to the page, and macOS `say` with inline pitch and rate commands for speech.
 
@@ -98,7 +98,7 @@ sdk.useCamera(ss.CameraSelection.byId(cam.id), { width: 1280, height: 720, fps: 
 sdk.start();
 ```
 
-The same file holds the watchdog. In an early live run the expression readings stopped 16 seconds in, without an error, while breathing carried on. Tone now notices the silence itself and reopens the SDK.
+The same file holds the watchdog. In an early live run the expression readings stopped 16 seconds in with no error at the time, while breathing carried on. Tone now notices the silence itself and reopens the SDK.
 
 ### Face to voice
 
@@ -146,7 +146,7 @@ I ran the camera check twice, six hours apart, and scored three ways. No hold is
 | Faces taught from the other holds of the same session | 29 |
 | **Faces taught in the other session** | **31** |
 
-The last row is the one that matters, because it's how Tone is used: teach it once, use it later. The SDK's labels swing with the session: 10 of 18 in the morning, 15 of 18 in the evening, when they did slightly better than my taught faces (14). The taught faces were steadier (17 and 14), and they fix the two faces that matter most for a voice: my resting face no longer sounds sad, and raised brows sound like a question. Relaxed and raised brows are still the weakest.
+The last row is the one that matters, because it's how Tone is used: teach it once, use it later. The SDK's labels swing with the session: 10 of 18 in the morning, 15 of 18 in the evening, when they did slightly better than my taught faces (14). The taught faces were steadier (17 and 14), and they help most on the two faces that matter most for a voice: across sessions my resting face was right 4 times in 6, up from 1, and raised brows 4 in 6, up from 2. Those two are still the weakest.
 
 ### Breath sets the pace
 
