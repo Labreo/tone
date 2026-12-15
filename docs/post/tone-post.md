@@ -5,12 +5,7 @@ tags: devchallenge, presagechallenge, accessibility, webdev
 cover_image: https://raw.githubusercontent.com/Labreo/tone/main/docs/post/figures/cover.png
 ---
 
-<!--
-DRAFT. Everything marked NEEDS waits on a decision from Kanak (VIDEO_ID: the YouTube upload).
-Every number below comes from spikes/NOTES.md or `npm run check-report`; none is estimated.
--->
-
-*This is a submission for the [Presage SmartSpectra Challenge: Round Two](https://dev.to/challenges/presage-2026-12-09).*
+*This is a submission for the [Presage SmartSpectra SDK Challenge: Round Two](https://dev.to/challenges/presage-2026-12-09).*
 
 ## What I Built
 
@@ -18,7 +13,9 @@ Type "Really?" into a text-to-speech app and it says "Really?" the same way ever
 
 **Tone** reads your face and your breathing through an ordinary webcam with the Presage SmartSpectra SDK, then speaks what you typed in the tone your face is making. Smile and "Really?" comes out high and bright. Raise your eyebrows and it comes out as a question. Frown and it comes out low and slow. Long text is spoken in phrases, and each phrase starts as you breathe out, the way spoken phrases follow breath.
 
-Two things I didn't plan for turned out to matter most, and both came from measuring my own face:
+![Tone's page replaying my recorded camera check. A smile is read as Happy 95% through my taught faces; the breathing trace marks out-breath starts; the Spoken list says "Really" was said in the happy voice, started at once, pitch 60 to 56, 215 words a minute.](https://raw.githubusercontent.com/Labreo/tone/main/docs/post/figures/page-replay.png)
+
+Three things I didn't plan for turned out to matter most, and all three came from measuring myself:
 
 1. **The SDK's labels didn't match my faces.** My raised eyebrows scored "neutral" 79 out of 100, and my relaxed face scored "sad" 55. Using the labels directly, Tone gave the intended voice for **25 of 36** held faces over two sessions, and only 10 of 18 in one of them. So Tone now learns *your* faces from one camera check and matches against all 8 expression scores. Taught in one session and tested in the other, it got **31 of 36**.
 2. **Six voices were too many to hear.** In my first listening test I named the right tone for 1 of 12 clips: I could hear the voice change, but happy and asking sounded the same. So Tone now has four voices built to be far apart. Same test again: **8 of 12**, against 3 of 12 for plain speech (chance is 3).
@@ -26,20 +23,9 @@ Two things I didn't plan for turned out to matter most, and both came from measu
 
 It runs on a Mac with the built-in camera and the macOS voice. Nothing is uploaded by Tone.
 
-### Using it
-
-![Tone's page replaying my recorded camera check. A smile is read as Happy 95% through my taught faces; the breathing trace marks out-breath starts; the Spoken list says "Really" was said in the happy voice, started at once, pitch 60 to 56, 215 words a minute.](https://raw.githubusercontent.com/Labreo/tone/main/docs/post/figures/page-replay.png)
-
-- **Type, then speak.** Cmd+Enter speaks. Your face picks one of four voices and how strongly; the 1.5 s before each phrase decides, so you can set your face, then press Speak.
-- **You can always overrule it.** Four tone buttons (Option+1 to 4) win over your face until you hand control back with Option+0. A face read wrongly never gets the last word.
-- **It tells you why.** Every spoken phrase is listed with its voice, whether your face or a button chose it, how strong it was, whether it waited for an out-breath, and the pitch and speed used.
-- **It says what's wrong.** If your face or chest isn't in view, the page says how to sit instead of guessing. If no out-breath shows for 8 s, pacing falls back to a fixed pause and the page says so.
-- **Teach it once.** A 6-minute camera check ends with "Teach Tone these faces"; after that the page reads your face with your own faces. You can switch back to the SDK's labels with one tick.
-- **No camera handy?** `npm run replay` runs the whole page from a recorded signal file.
-
 ## Demo
 
-{% youtube VIDEO_ID %}
+{% youtube qPuZ1LGbWek %}
 
 This is Tone replaying my second camera check, recorded live with the SmartSpectra SDK on 12 December. The face and breathing signals are that recording, unchanged. Tone reads the face with the faces I taught it six hours earlier, in the morning check, and its voice is generated as the replay plays. My face isn't in the video because Tone never saves video. One cut skips four minutes of held faces, and a second cut skips half a minute of breathing. `npm run demo-video` re-makes the video from the files in the repo.
 
@@ -60,6 +46,14 @@ What happened in that take, from the page's own Spoken list:
 
 The paragraph was spoken while I breathed at 12 a minute (the SDK read 12.0). I wasn't trying to look like I was asking in the last two phrases; that's how the taught faces read my face at that moment, and the replay keeps it as recorded.
 
+### Using it
+
+- **Type, then speak.** Cmd+Enter speaks. Your face picks one of four voices and how strongly; the 1.5 s before each phrase decides, so you can set your face, then press Speak.
+- **You can always overrule it.** Four tone buttons (Option+1 to 4) win over your face until you hand control back with Option+0. A face read wrongly never gets the last word.
+- **It tells you why.** Every spoken phrase is listed with its voice, whether your face or a button chose it, how strong it was, whether it waited for an out-breath, and the pitch and speed used.
+- **It says what's wrong.** If your face or chest isn't in view, the page says how to sit instead of guessing. If no out-breath shows for 8 s, pacing falls back to a fixed pause and the page says so.
+- **Teach it once.** A 6-minute camera check ends with "Teach Tone these faces"; after that the page reads your face with your own faces. You can switch back to the SDK's labels with one tick.
+
 ## Code
 
 {% github Labreo/tone %}
@@ -70,7 +64,7 @@ npm install
 echo "PRESAGE_API_KEY=your-key" > .env       # free key from physiology.presagetech.com
 npm start                                     # opens the consent page on 127.0.0.1:8780
 npm run check                                 # optional 6-minute camera check, then "Teach Tone these faces"
-npm test                                      # 94 tests
+npm test                                      # 95 tests
 ```
 
 No camera? `npm run replay` plays a recorded signal file through the same engine.
@@ -88,27 +82,40 @@ Stack: TypeScript on Node 22, `@smartspectra/node-sdk` 3.5.0 for the camera and 
 | Face validation | `validationStatus` | Face not readable: neutral voice, and the page says what to fix ("sit back so the top of your chest is in view") |
 | Breathing rate | `breathing.rate` | Shown on the page. No out-breath for 8 s switches pacing to a fixed pause, and the page says so |
 
+### Wiring the SDK
+
+Tone asks for two things, breathing and expressions, and lets the SDK open the camera itself, so no video frame ever reaches Tone's code. Shortened from [`src/signals/presage.ts`](https://github.com/Labreo/tone/blob/main/src/signals/presage.ts):
+
+```ts
+const sdk = new ss.SmartSpectraSDK({
+  apiKey: this.apiKey,
+  requestedMetrics: [...ss.breathingMetrics, ss.MetricType.EXPRESSIONS],
+  enableTelemetry: false,
+});
+sdk.on('validationStatus', (code) => { /* tell the user how to sit */ });
+sdk.on('metrics', (buf) => { /* decode, then feed the voice and the pacing */ });
+sdk.useCamera(ss.CameraSelection.byId(cam.id), { width: 1280, height: 720, fps: 30 });
+sdk.start();
+```
+
+The same file holds the watchdog. In an early live run the expression readings stopped 16 seconds in, without an error, while breathing carried on. Tone now notices the silence itself and reopens the SDK.
+
 ### Face to voice
 
 Tone started with six voices: neutral, happy, asking, sad, firm and worried. Each set macOS `say`'s pitch, pitch shape, rate and volume, and on a pitch tracker they were all different. Then I took my own blind listening test: 24 clips in random order, half plain `say`, half Tone. I named the intended tone for **1 of 12** Tone clips, worse than guessing. I could hear that something changed (I never heard a happy, asking, sad, firm or worried clip as neutral), but happy and asking swapped every time, and sad, firm and worried blurred together.
 
 So I cut to four voices and pushed them apart, each on more than one dimension:
 
-| Voice | Your face | Pitch (`say` units, words then last word) | Rate (wpm) | Volume | Ending |
-|---|---|---|---|---|---|
-| Neutral | relaxed | 46, 46 | 180 | 0.8 | as typed |
-| Happy | smile | 60, then down to 56 | 215 | 1.0 | `!` (falls) |
-| Asking | raised brows, worried | 44, then up to 56 | 175 | 0.85 | `?` |
-| Low | sad, frown | 36, then down to 32 | 135 | 0.55 | `.` |
+| Voice | Your face | Pitch set: words, then last word | Speed (wpm) | Volume | Measured pitch | Start to end |
+|---|---|---|---|---|---|---|
+| Neutral | relaxed | 46, 46 | 180 | 0.8 | 193 Hz | falls 43 Hz |
+| Happy | smile | 60, 56 | 215 | 1.0 | 356 Hz | **falls 139 Hz** |
+| Asking | raised brows, worried | 44, 56 | 175 | 0.85 | 185 Hz | **rises 155 Hz** |
+| Low | sad, frown | 36, 32 | 135 | 0.55 | 97 Hz | falls 15 Hz |
 
-The key change is the last word. Happy used to rise like a question; now it starts high and comes down. Asking stays level and jumps on the last word. Measured on the rendered clips:
+*The last two columns are measured on the rendered clips of "I will see you on Monday."*
 
-| Voice | "I will see you on Monday." pitch | Pitch change, start to end | Length |
-|---|---|---|---|
-| Neutral | 193 Hz | -43 Hz | 1.33 s |
-| Happy | 356 Hz | -139 Hz | 1.12 s |
-| Asking | 185 Hz | +155 Hz | 1.33 s |
-| Low | 97 Hz | -15 Hz | 1.47 s |
+The key change is the last word. Happy used to rise like a question; now it starts high and comes down. Asking stays level and jumps on the last word.
 
 Then the same blind test again, 24 clips in random order, now three sentences and four choices:
 
@@ -117,7 +124,7 @@ Then the same blind test again, 24 clips in random order, now three sentences an
 | Round 1, six voices (chance 2 of 12) | 2 of 12 | **1 of 12** |
 | Round 2, four voices (chance 3 of 12) | 3 of 12 | **8 of 12** |
 
-In round 2, low was right 3 of 3, happy and neutral 2 of 3 each, and asking only 1 of 3: I heard it as happy twice, because both now have a high word in them. Plain speech stayed at chance, as it should, since it's the same clip whatever the intended tone. One listener who knew the design is weak evidence, so the measured pitch table above is the stronger claim; the listening test is what told me which voices to fix.
+In round 2, low was right 3 of 3, happy and neutral 2 of 3 each, and asking only 1 of 3: I heard it as happy twice, because both now have a high word in them. Plain speech stayed at chance, as it should, since it's the same clip whatever the intended tone. One listener who knew the design is weak evidence, so the measured pitch in the table above is the stronger claim; the listening test is what told me which voices to fix.
 
 ### What my face actually scores
 
@@ -161,14 +168,14 @@ Two fixes got it there, both from my own recording. My first rule treated the lo
 - **It needs Presage's servers for the whole session.** The SDK checks usage while the camera is on and downloads its expression model each session. During my first runs their model server returned 503 and readings stopped mid-check. Tone now restarts the SDK after 15 s of silence, retries for about 3 minutes, and the check pauses and redoes the interrupted step.
 - **Framing matters.** Breathing needs your head and the top of your chest in view. Sitting too close gave 918 "chest not visible" warnings in my first run, so the page now tells you how to sit.
 - **Four voices, not six.** The macOS voice can only move so far; sad and firm share the low voice, and worried shares asking. Asking is still the voice I mistook most (for happy).
-- **One person.** Every number here is from my face and my ears.
+- **One person so far.** Every number here is from my face and my ears. Next I want to put it in front of people who rely on text-to-speech every day.
 - **It's for people whose face moves freely.** It isn't suited to anyone whose facial movement is affected.
 - **macOS only**, because the voice is macOS `say`.
 - **The SDK's breathing rate needs time to settle.** Right after the face holds it read 58 a minute; the page marks it "settling", and Tone paces phrases from the breathing trace itself, not from that number.
 
 ## Prize Categories
 
-**Best Accessibility or Wellbeing Use.** Tone gives tone of voice back to people who speak by typing. It uses two live SmartSpectra signals at once: expressions for what to say it like, breathing for when to say it. And it adapts to the person's own face instead of assuming everyone's face matches the labels.
+**Best Accessibility or Wellbeing Use.** Tone is built to give tone of voice back to people who speak by typing. It uses two live SmartSpectra signals at once: expressions for what to say it like, breathing for when to say it. It adapts to the person's own face instead of assuming everyone's face matches the labels, a button always overrules it, and the camera stays off until you agree.
 
 ## Consent and Data Handling
 
@@ -184,4 +191,6 @@ Two fixes got it there, both from my own recording. My first rule treated the lo
 - **SDK telemetry:** off (`enableTelemetry: false`). The SDK still contacts Presage to check the API key, to check usage during the session, and to download its expression model.
 - **AI services:** none. No language model is involved.
 
-<!-- NEEDS (Kanak's call): AI-assistance line, e.g. "I built Tone with help from Claude Code; I ran every camera check and recording myself and checked every number against the recordings." -->
+---
+
+*I built Tone with help from Claude Code, including the code, the scripted demo capture and the drafting of this post. The face, the breathing and the ears in every measurement are mine, and `npm run reproduce` re-checks the results from the recordings.*
