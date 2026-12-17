@@ -25,9 +25,9 @@ It runs on a Mac with the built-in camera and the macOS voice. Nothing is upload
 
 ## Demo
 
-{% youtube qPuZ1LGbWek %}
+{% youtube Y2yCrRGzXpA %}
 
-This is Tone replaying my second camera check, recorded live with the SmartSpectra SDK on 12 December. The face and breathing signals are that recording, unchanged. Tone reads the face with the faces I taught it six hours earlier, in the morning check, and its voice is generated as the replay plays. My face isn't in the video because Tone never saves video. One cut skips four minutes of held faces, and a second cut skips half a minute of breathing. `npm run demo-video` re-makes the video from the files in the repo.
+This is Tone replaying my second camera check, recorded live with the SmartSpectra SDK on 12 December. The face and breathing signals are that recording, unchanged. Tone reads the face with the faces I taught it six hours earlier, in the morning check, and its voice is generated as the replay plays. My face isn't in the video because Tone never saves video. One cut skips four minutes of held faces, and a second cut skips half a minute of breathing. Near the end it shows the SDK call in `src/signals/presage.ts` and lines from the recording itself. `npm run demo-video` re-makes the video from the files in the repo.
 
 | Smile | Raised brows | Frown |
 |---|---|---|
@@ -38,7 +38,7 @@ What happened in that take, from the page's own Spoken list:
 | # | Said | Voice | Why | Started |
 |---|---|---|---|---|
 | 1 | "Really?" | happy | smile, 100% | at once |
-| 2 | "Really?" | low | I pressed Low while still smiling | at once |
+| 2 | "Really?" | low | I pressed Low while still smiling | after a pause |
 | 3 | "Really?" | neutral | relaxed face | at once |
 | 4 | "Really?" | low | frown, 100% | at once |
 | 5 | "Really?" | asking | raised brows, 87% | at once |
